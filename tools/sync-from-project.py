@@ -31,6 +31,10 @@ RENAME = {
     "silly-restaurant/Silly Restaurant.html": "silly-restaurant.html",
     "silly-restaurant/template.html": "silly-restaurant/template.html",
     "silly-restaurant/build.py": "silly-restaurant/build.py",
+    "whats-this/Mystery Gallery.html": "mystery-gallery.html",
+    "whats-this/template.html": "mystery-gallery/template.html",
+    "whats-this/build.py": "mystery-gallery/build.py",
+    "whats-this/odd-kanji.md": "mystery-gallery/odd-kanji.md",
 }
 FOLDERS = ["game-kit", "textbook-db", "sentence-box", "vocab-intro", "memory-imposter", "word-dash", "shape-shop", "mystery-lunchbox"]
 SKIP_DIRS = {"uploads", "__pycache__"}

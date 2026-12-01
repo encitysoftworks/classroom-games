@@ -481,7 +481,7 @@ Kit.countdown=function(o){
 };
 
 /* ---------- team scoreboard ----------
-   const TB=Kit.teams({mount, n:4, onChange(scores)}); TB.add(2, 1); TB.reset(); TB.scores; TB.leaders()
+   const TB=Kit.teams({mount, n:4, onChange(scores), min:-Infinity (optional: let scores go below 0)}); TB.add(2, 1); TB.reset(); TB.scores; TB.leaders()
    Big + and - buttons for each team, readable from the back of the room. Teams are animals, so no team is "last". */
 Kit.TEAMS=[{em:"\u{1F431}",name:["Cats","ネコ"],c:"#ff9f6b"},{em:"\u{1F436}",name:["Dogs","イヌ"],c:"#6bb8ff"},{em:"\u{1F43C}",name:["Pandas","パンダ"],c:"#c9c4d6"},
   {em:"\u{1F438}",name:["Frogs","カエル"],c:"#7fd18b"},{em:"\u{1F427}",name:["Penguins","ペンギン"],c:"#9aa7ff"},{em:"\u{1F98A}",name:["Foxes","キツネ"],c:"#ffc35a"}];
@@ -491,7 +491,7 @@ Kit.teams=function(o){
   const api={
     get scores(){return scores.slice();},get n(){return n;},
     set(k){n=k;scores=Array(n).fill(0);render();},
-    add(i,pts){if(i<0||i>=n)return;scores[i]=Math.max(0,scores[i]+(pts??1));sound.play(pts<0?"click":"ok");render(i);o.onChange&&o.onChange(api.scores);},
+    add(i,pts){if(i<0||i>=n)return;scores[i]=Math.max(o.min??0,scores[i]+(pts??1));sound.play(pts<0?"click":"ok");render(i);o.onChange&&o.onChange(api.scores);},
     reset(){scores=Array(n).fill(0);render();},
     leaders(){const top=Math.max(...scores);return scores.map((s,i)=>s===top?i:-1).filter(i=>i>=0);},
     team:i=>Kit.TEAMS[i]

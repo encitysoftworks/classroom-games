@@ -1,0 +1,800 @@
+<title>Mystery Gallery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Bungee&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Antique&display=swap">
+<!--
+  Mystery Gallery: Let's Try 1, Unit 8 "What's this?" (projector, teams).
+  Built on the Classroom Game Kit (Word Party style). Do not edit inside the KIT blocks: run build.py in this folder,
+  which embeds Wyatt's pictures from art/ and then runs game-kit/update-kit.py --no-words.
+  Round types: shadow/flashlight/zoom pictures, kanji picture math, optical illusions, 3-hint quiz.
+  Every round goes in STEPS. Nothing moves on while a team is answering.
+-->
+<style>
+/*KIT:CSS START*/ /*KIT:CSS END*/
+</style>
+<style>
+/* GAME: Mystery Gallery */
+:root{--accent:#e9c46a;--gold:#c99a3a;--gold2:#8a6420;--wall:#f3ead7;--night:#120f24}
+body{background:radial-gradient(ellipse at 20% 10%,#2a1f4d 0,transparent 55%),radial-gradient(ellipse at 85% 90%,#12324a 0,transparent 55%),var(--night)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.35;
+  background:radial-gradient(circle at 30% 40%,#5b3b8c 0,transparent 30%),radial-gradient(circle at 70% 60%,#1e6b72 0,transparent 30%);
+  animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(4%,-3%) rotate(12deg)}}
+.modes{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}
+.mode{display:flex;flex-direction:column;gap:8px}
+.mode h2{font-size:22px;color:var(--accent)}
+.mode .btn{align-self:flex-start}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start;margin-bottom:12px}
+.side{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.side .btn{width:100%}
+.side h4{margin:6px 0 0;font:700 13px var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.keyhint{font-size:12px;color:var(--muted);text-align:center;line-height:1.8}
+.keyhint kbd{font:700 12px var(--f-body);background:var(--panel2);border:1px solid var(--edge);border-radius:4px;padding:0 5px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn.ok{background:#2c4a32;border-color:#7fd18b}
+.btn.no{background:#4a2c2c;border-color:#e07a6b}
+/* who is answering */
+.who{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.who button{display:flex;align-items:center;gap:6px;background:var(--panel2);color:var(--text);border:3px solid var(--edge);border-radius:10px;padding:4px 6px;cursor:pointer;font:700 13px var(--f-body);text-align:left}
+.who button img{width:30px;height:30px;object-fit:contain;flex:none}
+.who button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 30%,var(--panel2))}
+.who button.tried{opacity:.45}
+/* the picture frame */
+.frame{position:relative;max-width:calc((100vh - 450px) * 4 / 3 + 44px);min-width:min(320px,100%);margin:0 auto;padding:18px;border-radius:6px;
+  background:linear-gradient(135deg,#f0cf7a,var(--gold) 30%,#f7dc8f 50%,var(--gold2) 75%,#e4b95a);box-shadow:0 0 0 4px #3a2a10,0 14px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.35);animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.008)}}
+.canvas{position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 40%,#fffaf0 0,var(--wall) 60%,#d9ccb0 100%);border:4px solid #3a2a10;overflow:hidden}
+.canvas.darkbg{background:#0b0a14}
+.canvas .pic{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain;transition:filter 1.6s ease,transform 1.8s ease,opacity 1.6s ease}
+.canvas .sway{position:absolute;inset:0;animation:sway 11s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-1%)}}
+.canvas .dark{position:absolute;inset:0;pointer-events:none}
+.canvas .qm{position:absolute;right:14px;top:6px;font:400 38px var(--f-display);color:#b9ab8c;z-index:3}
+.plaque{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px auto 0;width:max-content;max-width:100%;background:linear-gradient(#e9cf8a,#b88a35);color:#2b1d08;border:3px solid #3a2a10;border-radius:6px;padding:4px 16px;font:700 15px var(--f-body)}
+.plaque .pts{display:flex;gap:4px}
+.plaque .pts i{width:14px;height:14px;border-radius:50%;background:#2b1d08;opacity:.2;transition:opacity 1s}
+.plaque .pts i.on{opacity:1}
+.autobar{height:6px;border-radius:3px;background:var(--panel2);margin:8px auto 0;max-width:420px;overflow:hidden}
+.autobar i{display:block;height:100%;width:0;background:var(--accent);opacity:.7}
+.caption{text-align:center;min-height:2.4em;margin-top:6px}
+.caption .said{display:block;font:700 clamp(28px,4vw,46px)/1.15 var(--f-letter);color:var(--text)}
+.caption .said em{font-style:normal;color:var(--accent)}
+.caption .ja{font-size:20px}
+.ask{font:700 clamp(24px,3.4vw,38px) var(--f-letter);color:#ffe3a3}
+.hints{list-style:none;margin:0;padding:0;font:700 clamp(22px,3vw,34px)/1.35 var(--f-letter)}
+.hints li{animation:fadein 1.2s ease both}
+.hints li b{color:var(--accent);font:400 .6em var(--f-display);margin-right:10px}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* kanji */
+.kj{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%}
+.kj .row{display:flex;justify-content:center;gap:6%;width:100%}
+.kj .cell{display:flex;flex-direction:column;align-items:center;width:30%;position:relative}
+.kj .glyph{font:400 clamp(70px,13vw,190px)/1 "Zen Antique",serif;color:#1d1630;text-shadow:0 4px 0 rgba(0,0,0,.12)}
+.kj .part{display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(12px) scale(.9);transition:opacity 1.4s ease,transform 1.4s ease;height:clamp(80px,14vw,190px)}
+.kj .part.on{opacity:1;transform:none}
+.kj .part img{height:72%;aspect-ratio:1;object-fit:contain}
+.kj .part span{font:700 clamp(18px,2.4vw,30px) var(--f-letter);color:#3b2a10}
+.kj .plus{align-self:center;font:400 clamp(30px,5vw,60px) var(--f-display);color:#8a6420;opacity:0;transition:opacity 1.4s}
+.kj .plus.on{opacity:1}
+.canvas .ghost{position:absolute;inset:10%;width:80%;height:80%;object-fit:contain;filter:brightness(0) blur(8px);opacity:0;transition:opacity 2s ease}
+.canvas .ghost.on{opacity:.16}
+.kj .yomi{font:700 clamp(22px,3vw,38px) "M PLUS Rounded 1c",sans-serif;color:#8a3a8a;opacity:0;transition:opacity 1.2s;min-height:1.2em}
+.kj .yomi.on{opacity:1}
+.ansl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3%;background:radial-gradient(ellipse at 50% 40%,#fffaf0 0,var(--wall) 60%,#d9ccb0 100%);opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+.ansl.on{opacity:1}
+.ansl img{height:78%;width:50%;object-fit:contain}
+.ansl .side2{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ansl .glyph{font:400 clamp(50px,9vw,130px)/1 "Zen Antique",serif;color:#1d1630;white-space:nowrap}
+/* hint card */
+.hcard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.hcard .big{position:absolute;font:400 clamp(120px,22vw,300px)/1 var(--f-display);color:#e3d8bd;transition:opacity 1.4s}
+.hcard .hints{position:relative;z-index:2;color:#1d1630;padding:0 6%}
+.hcard img.pic{opacity:0;filter:brightness(0) blur(16px)}
+.hcard.faint img.pic{opacity:.22}
+.hcard.faint .big{opacity:.35}
+/* illusion hint letters */
+.letters{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:rgba(255,250,240,.92);color:#1d1630;border:3px solid #3a2a10;border-radius:10px;padding:2px 18px;font:700 clamp(26px,4vw,48px) var(--f-letter);letter-spacing:.15em;animation:fadein 1.2s ease both;z-index:4;white-space:nowrap}
+/* funny trap: something pops out of the frame */
+.popper{position:absolute;left:50%;bottom:-80%;height:60%;transform:translateX(-50%);z-index:6;pointer-events:none;animation:pop 3s ease-in-out forwards}
+.popper.slither{left:-40%;bottom:6%;height:38%;transform:none;animation:slither 3.2s ease-in-out forwards}
+.popper img{height:100%;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.popbub{position:absolute;left:50%;top:5%;transform:translateX(-50%);z-index:7;background:#fff;color:var(--ink);border:4px solid #000;border-radius:16px;padding:8px 16px;font:700 clamp(18px,2.6vw,30px) var(--f-letter);text-align:center;white-space:nowrap;animation:bub 3s ease forwards}
+body.jp .popbub .ja{color:#6b6358;font-size:16px}
+@keyframes pop{0%{bottom:-80%}22%{bottom:-4%}30%{bottom:-9%}38%{bottom:-4%}46%{bottom:-9%}54%{bottom:-4%}80%{bottom:-4%}100%{bottom:-80%}}
+@keyframes slither{0%{left:-40%}45%{left:30%}60%{left:30%}100%{left:110%}}
+@keyframes bub{0%,18%{opacity:0;transform:translateX(-50%) scale(.7)}26%{opacity:1;transform:translateX(-50%) scale(1)}82%{opacity:1}100%{opacity:0}}
+/* team select */
+.tsel{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.tsel-h{font:400 clamp(24px,3vw,36px) var(--f-display);color:var(--accent);margin:0 0 10px}
+.tsel-tip{color:var(--muted);margin:10px 0 8px}
+.tslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tslot{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel2);color:var(--text);border:4px solid var(--edge);border-radius:14px;padding:8px;cursor:pointer;font:700 16px var(--f-body)}
+.tslot img{width:84px;height:84px;object-fit:contain}
+.tslot small{font:400 13px var(--f-display);color:var(--muted)}
+.tslot.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(233,196,106,.35)}
+.tpal{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:10px;background:rgba(0,0,0,.25);border-radius:14px}
+.tpal button{background:var(--wall);border:3px solid transparent;border-radius:12px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:700 12px var(--f-body);color:#1d1630;width:84px}
+.tpal button img{width:62px;height:62px;object-fit:contain}
+.tpal button:hover{border-color:var(--accent)}
+.tpal button.taken{opacity:.3;cursor:default}
+.howto{display:flex;flex-direction:column;gap:10px}
+.howto h3{margin:0;color:var(--accent)}
+.howto ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+.okc{color:#7fd18b}.noc{color:#ff8f8f}
+details.custom summary{cursor:pointer;font:700 16px var(--f-body);color:var(--muted)}
+details.custom summary small{font-weight:400}
+details.custom[open] summary{margin-bottom:10px}
+.sidetip{font-size:14px;color:var(--muted);text-align:center;margin:4px 0}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+/* team cards under the picture: one click for right or wrong */
+#teamBoard{display:grid;gap:8px;margin-top:4px}
+.tcard{display:flex;align-items:center;gap:6px;background:var(--panel);border:3px solid var(--tc);border-radius:12px;padding:4px 6px;min-width:0;transition:transform .5s,box-shadow .5s}
+.tcard.ans{box-shadow:0 0 0 4px var(--tc);transform:translateY(-3px)}
+.tcard.tried .tc-who{opacity:.5}
+.tcard.bump b{animation:bumpup .8s ease}
+@keyframes bumpup{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.tc-who{display:flex;align-items:center;gap:6px;flex:1;min-width:0;background:none;border:0;color:var(--text);cursor:pointer;padding:0;text-align:left}
+.tc-who img{width:40px;height:40px;object-fit:contain;flex:none}
+.tc-who span{font:700 14px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-who b{margin-left:auto;font:400 26px var(--f-display);padding-right:4px}
+.tc-yn{display:flex;gap:4px}
+.tc-yn button{width:44px;height:44px;border-radius:10px;font:700 24px var(--f-body);cursor:pointer;border:3px solid}
+.tc-yn .y{background:#2c4a32;border-color:#7fd18b;color:#bff0c6}
+.tc-yn .n{background:#4a2c2c;border-color:#e07a6b;color:#ffc9c0}
+.tc-yn button:disabled{opacity:.3;cursor:default}
+.tc-adj{display:flex;flex-direction:column;gap:2px}
+.tc-adj button{background:none;border:1px solid var(--edge);color:var(--muted);border-radius:6px;font:700 11px var(--f-body);padding:0 4px;cursor:pointer;line-height:16px}
+@media (max-width:860px){.tsel{grid-template-columns:minmax(0,1fr)}}
+/* mystery prize cards */
+.prize{position:absolute;inset:18px;z-index:8;background:rgba(14,11,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;padding:2%;animation:fadein .8s ease both}
+.pz-head{display:flex;align-items:center;gap:10px;font:700 clamp(16px,2vw,26px)/1.2 var(--f-letter);color:#fff;text-align:center}
+.pz-head .ja{font-size:13px}
+.pz-head img{width:40px;height:40px;object-fit:contain}
+.pz-cards{display:flex;gap:4%;width:100%;justify-content:center}
+.pz-card{width:min(24%,25vh);aspect-ratio:3/4;background:none;border:0;padding:0;cursor:pointer;perspective:900px}
+.pz-in{position:relative;display:block;width:100%;height:100%;transition:transform 1s ease;transform-style:preserve-3d}
+.pz-card.flip .pz-in{transform:rotateY(180deg)}
+.pz-back,.pz-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:4px solid #3a2a10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center}
+.pz-back{background:repeating-linear-gradient(45deg,#4b2f7a 0 14px,#3b2566 14px 28px);color:var(--accent)}
+.pz-back b{font:400 clamp(50px,8vw,100px)/1 var(--f-display)}
+.pz-back i{font:400 22px var(--f-display);font-style:normal;color:#d9c8ff}
+.pz-card:hover .pz-back{border-color:var(--accent)}
+.pz-face{transform:rotateY(180deg);background:var(--wall);color:#1d1630}
+.pz-face b{font:700 clamp(13px,1.6vw,26px)/1.1 var(--f-letter);white-space:nowrap}
+.pz-face .ja{display:block;color:#6b6358;font-size:11px}
+.pz-face .pz-pic{height:46%;max-width:80%;object-fit:contain}
+.pz-luck{display:block;font:700 15px var(--f-body);color:#ffd86b}
+.pz-luck.l2{color:#c9c0ad}.pz-luck.l3{color:#b9a8ff}
+.pz-say{display:block;font:700 clamp(18px,2.4vw,30px)/1.2 var(--f-letter)}
+.pz-say.rare{color:#ffd86b}
+.pz-face em{white-space:nowrap;font:400 clamp(16px,2.2vw,34px) var(--f-display);font-style:normal;color:#2c7a3a}
+.pz-face.bad em{color:#b8302a}
+.pz-face.rare{background:linear-gradient(135deg,#fff3c4,#f0c75a 50%,#fff3c4);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 4px #f0c75a,0 0 16px #f0c75a}50%{box-shadow:0 0 0 4px #f0c75a,0 0 40px #ffd86b}}
+.pz-card.missed{opacity:.45;transform:scale(.92);transition:opacity 1s,transform 1s}
+.pz-card.chosen{transform:scale(1.06);transition:transform 1s}
+.pz-foot{min-height:56px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:700 18px var(--f-body)}
+.pz-foot p{margin:0}
+.pz-foot .who{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kit-team .kt-em img{width:44px;height:44px;object-fit:contain;display:block}
+.artimg img{width:100%;height:auto;display:block}
+.hero-pic .frame{animation:none}
+.typechips{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:860px){.proj{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){body::before,.frame,.canvas .sway{animation:none}}
+</style>
+
+<div class="app">
+  <header class="topbar">
+    <button class="brand" id="goHome" type="button">Mystery Gallery <span>ふしぎな美術館</span></button>
+    <div class="tb-tools">
+      <button class="tog" id="jpToggle" type="button" aria-pressed="true">日本語サポート</button>
+      <button class="tog" id="sndToggle" type="button" aria-pressed="true">Sound</button>
+      <button class="tog" id="voiceToggle" type="button" aria-pressed="false">Voice<span class="ja inl"> 読み上げ</span></button>
+      <button class="btn small" id="fsBtn" type="button">Fullscreen<span class="ja">全画面</span></button>
+    </div>
+  </header>
+
+  <main>
+  <section class="screen" id="home">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Let's Try! 1 · Unit 8 · What's this?</p>
+        <h1>Mystery Gallery</h1>
+        <p class="lead">Strange pictures hang in the gallery. Ask <b>"What's this?"</b>, say <b>"Hint, please!"</b>, and guess <b>"It's a ___!"</b></p>
+        <p class="ja">ふしぎな絵がかざってあるよ。「What's this?」と聞いて、「It's a ___!」で当てよう。</p>
+      </div>
+      <div class="hero-pic" id="heroPic"></div>
+    </div>
+    <div class="modes">
+      <div class="panel mode"><h2>Projector · teams</h2>
+        <p>Each picture shows a little more, one step at a time. Guess early for more points, then flip a mystery prize card.</p>
+        <p class="ja">少しずつ見えてくるよ。早く当てるほど高得点。正解したらミステリーカードをめくろう。</p>
+        <button class="btn primary big" id="goPlay" type="button">Start ▶<span class="ja">はじめる</span></button></div>
+    </div>
+    <details class="panel custom"><summary>Custom settings <span class="ja inl">細かい設定</span> <small>(round types, number of exhibits, auto mode…)</small></summary><div id="homeSlot"></div></details>
+    <div class="more"><button class="btn" id="toTeacher" type="button">Teacher page<span class="ja">先生用ページ</span></button></div>
+  </section>
+
+  <section class="screen" id="teams" hidden>
+    <div class="tsel">
+      <div class="tsel-main">
+        <h2 class="tsel-h">Choose your teams <span class="ja inl">チームを選ぼう</span></h2>
+        <div class="set-row"><h3>How many teams? <span class="ja inl">チームの数</span></h3><div class="seg" id="tCount"></div></div>
+        <p class="tsel-tip">Click a team, then click a picture for it.<span class="ja">チームをクリックして、絵を選んでね。</span></p>
+        <div class="tslots" id="tSlots"></div>
+        <div class="tpal" id="tPal"></div>
+      </div>
+      <div class="panel howto">
+        <h3>How to play <span class="ja inl">あそびかた</span></h3>
+        <ol>
+          <li>Press <b>Show more →</b> to show more of the picture.<span class="ja">「Show more →」で絵が少しずつ見えるよ。</span></li>
+          <li>When a team answers, click their <b class="okc">✓</b> if right or <b class="noc">✗</b> if wrong.<span class="ja">答えたチームの ✓（正解）か ✗（ちがう）をクリック。</span></li>
+          <li>Right answers flip a mystery prize card. Earlier = luckier!<span class="ja">正解するとミステリーカード。早いほどラッキー！</span></li>
+        </ol>
+        <button class="btn primary big" id="tStart" type="button">Start the game ▶<span class="ja">ゲーム開始</span></button>
+        <button class="btn small" id="tBack" type="button">← Back<span class="ja">もどる</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="play" hidden>
+    <div class="hud"><span class="rolechip" id="gType">Shadow</span><span class="stat">Exhibit<b id="gNum">1/10</b></span>
+      <button class="btn small" id="gQuit" type="button">Finish<span class="ja">終わる</span></button></div>
+    <div class="proj">
+      <div>
+        <div class="frame"><div class="canvas" id="gBox"></div><div class="prize" id="gPrize" hidden></div></div>
+        <div class="plaque" id="gPlaque"></div>
+        <div class="autobar" id="gAuto" hidden><i></i></div>
+        <div class="caption" id="gCap"></div>
+      </div>
+      <div class="side">
+        <button class="btn primary big" id="gStep" type="button">Show more →<span class="ja">もっと見せる</span></button>
+        <button class="btn" id="gPause" type="button" hidden>Pause<span class="ja">一時停止</span></button>
+        <button class="btn" id="gBonus" type="button" hidden>Bonus: Japanese name<span class="ja">ボーナス：日本語の名前</span></button>
+        <div class="btnrow"><button class="btn small" id="gBack" type="button">← Back<span class="ja">もどる</span></button>
+          <button class="btn small" id="gAnswer" type="button">Answer<span class="ja">答え</span></button></div>
+        <p class="sidetip" id="gTip">When a team answers, click their <b class="okc">✓</b> or <b class="noc">✗</b> below.<span class="ja">答えたチームの ✓ か ✗ をクリック。</span></p>
+        <button class="btn small ghost" id="gHelp" type="button" aria-expanded="false">? Keyboard shortcuts</button>
+        <p class="keyhint" id="gKeys" hidden><kbd>→</kbd> or <kbd>Space</kbd> show more · <kbd>←</kbd> back · <kbd>A</kbd> answer<br><kbd>1</kbd>–<kbd>8</kbd> pick a team, then <kbd>C</kbd> ✓ or <kbd>X</kbd> ✗<br><kbd>B</kbd> Japanese bonus · <kbd>P</kbd> pause (auto mode)</p>
+      </div>
+    </div>
+    <div id="teamBoard"></div>
+  </section>
+
+  <section class="screen" id="result" hidden></section>
+  <section class="screen" id="teacher" hidden></section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+/*KIT:JS START*/ /*KIT:JS END*/
+</script>
+<script>
+/*KIT:ART START*/ /*KIT:ART END*/
+</script>
+<script>
+/* Wyatt's pictures, filled in by build.py */
+window.WT_IMG=/*WT_IMGS*/{};
+</script>
+<script>
+/* =====================================================================
+   GAME: Mystery Gallery
+   ===================================================================== */
+(function(){
+"use strict";
+const {$,$$,bi,esc}=Kit;
+const ARTIFACT_URL="https://claude.ai/artifact/92JeLYw247r38qpD8LUdgN";   /* paste this game's claude.ai artifact link after the first publish */
+const IMG=window.WT_IMG;
+const st=Kit.store("wt");
+
+/* extra drawings for kanji parts that Kit.art doesn't have (200 x 200 box) */
+Kit.art.add("moon",d=>d.p("M128 30 A74 74 0 1 0 150 160 A58 58 0 1 1 128 30Z","#ffd23f")+d.c(86,90,6,"#e0a91f",null)+d.c(70,124,9,"#e0a91f",null));
+Kit.art.add("chestnut",d=>d.p("M100 30 Q150 70 158 120 Q160 168 100 172 Q40 168 42 120 Q50 70 100 30Z","#8a4f2a")+d.p("M46 134 Q100 150 154 134 Q156 168 100 172 Q44 168 46 134Z","#e8c58c")+d.l("M90 44 Q100 36 108 46","#fff",4));
+Kit.art.add("earth",d=>d.p("M14 170 Q40 96 100 92 Q160 96 186 170Z","#9a6338")+d.c(70,140,6,"#6e4325",null)+d.c(120,128,5,"#6e4325",null)+d.c(146,154,6,"#6e4325",null)+d.p("M96 96 Q92 66 100 50 Q110 66 104 96","#55b84a")+d.p("M100 70 Q120 56 132 62 Q118 76 102 76","#55b84a"));
+Kit.art.add("south",d=>d.c(100,100,80,"#fff8e6")+d.p("M100 172 L120 96 L80 96Z","#e8483f")+d.p("M100 28 L120 104 L80 104Z","#a7adb7")+d.c(100,100,8,"#2b2118",null)+`<text x="100" y="64" font-family="Bungee,sans-serif" font-size="40" text-anchor="middle" fill="#2b2118">S</text>`);
+Kit.art.add("west",d=>d.c(100,100,80,"#fff8e6")+d.p("M28 100 L104 80 L104 120Z","#e8483f")+d.p("M172 100 L96 80 L96 120Z","#a7adb7")+d.c(100,100,8,"#2b2118",null)+`<text x="146" y="150" font-family="Bungee,sans-serif" font-size="40" text-anchor="middle" fill="#2b2118">W</text>`);
+
+/* ---------- pictures ----------
+   pic = file name in art/ (without .png), art = Kit.art picture instead. a = article ("a ", "an ", "").
+   g = group: animal, sea, fruit, veg, silly. Add new things at the END. */
+const ITEMS=[
+ {k:"elephant",ja:"ゾウ",pic:"Elephant",a:"an ",g:"animal"},
+ {k:"horse",ja:"ウマ",pic:"Horse",a:"a ",g:"animal"},
+ {k:"spider",ja:"クモ",pic:"Spider",a:"a ",g:"animal"},
+ {k:"squirrel",ja:"リス",pic:"Squirrel",a:"a ",g:"animal"},
+ {k:"mole",ja:"モグラ",pic:"Mole",a:"a ",g:"animal"},
+ {k:"panda",ja:"パンダ",pic:"Panda",a:"a ",g:"animal"},
+ {k:"jellyfish",ja:"クラゲ",pic:"Jellyfish",a:"a ",g:"sea"},
+ {k:"starfish",ja:"ヒトデ",pic:"Starfish",a:"a ",g:"sea"},
+ {k:"seahorse",ja:"タツノオトシゴ",pic:"Seahorse",a:"a ",g:"sea"},
+ {k:"walrus",ja:"セイウチ",pic:"Walrus",a:"a ",g:"sea"},
+ {k:"dolphin",ja:"イルカ",pic:"Dolphin",a:"a ",g:"sea"},
+ {k:"manatee",ja:"マナティー",pic:"Manatee",a:"a ",g:"sea"},
+ {k:"pufferfish",ja:"フグ",pic:"Pufferfish",a:"a ",g:"sea"},
+ {k:"apple",ja:"りんご",pic:"Apple",a:"an ",g:"fruit"},
+ {k:"banana",ja:"バナナ",pic:"Banana",a:"a ",g:"fruit"},
+ {k:"grapes",ja:"ぶどう",pic:"Grape",a:"",g:"fruit"},
+ {k:"pineapple",ja:"パイナップル",pic:"Pineapple",a:"a ",g:"fruit"},
+ {k:"strawberry",ja:"いちご",pic:"Strawberry",a:"a ",g:"fruit"},
+ {k:"watermelon",ja:"すいか",pic:"Watermellon",a:"a ",g:"fruit"},
+ {k:"tomato",ja:"トマト",pic:"Tomato",a:"a ",g:"veg"},
+ {k:"carrot",ja:"にんじん",pic:"Carrot",a:"a ",g:"veg"},
+ {k:"cucumber",ja:"きゅうり",pic:"Cucumber",a:"a ",g:"veg"},
+ {k:"green pepper",ja:"ピーマン",pic:"Green Pepper",a:"a ",g:"veg"},
+ {k:"onion",ja:"たまねぎ",pic:"Onion",a:"an ",g:"veg"},
+ {k:"pumpkin",ja:"かぼちゃ",pic:"Kabocha",a:"a ",g:"veg"},
+ {k:"tsuchinoko",ja:"ツチノコ",pic:"Tsuchinoko",a:"a ",g:"silly"},
+ {k:"Tung Tung Tung Sahur",ja:"トゥントゥントゥンサフール",pic:"Tung Tung Tung Sahur",a:"",g:"silly"}
+];
+const IT={};ITEMS.forEach(i=>IT[i.k]=i);
+const src=i=>{if(typeof i==="string")i=IT[i]||{art:i};return i.pic&&IMG[i.pic]?IMG[i.pic]:Kit.art.url(i.art||i.k);};
+const img=(i,cls)=>`<img class="${cls||""}" src="${src(i)}" alt="" draggable="false">`;
+const its=i=>"It's "+i.a+i.k+".";
+
+/* ---------- kanji picture math (odd kanji spellings). parts = [kanji, English meaning, picture] ---------- */
+const KANJI=[
+ {kj:"海月",parts:[["海","sea"],["月","moon"]],ans:"jellyfish",yomi:"くらげ"},
+ {kj:"海星",parts:[["海","sea"],["星","star"]],ans:"starfish",yomi:"ひとで"},
+ {kj:"海馬",parts:[["海","sea"],["馬","horse"]],ans:"seahorse",yomi:"たつのおとしご"},
+ {kj:"海象",parts:[["海","sea"],["象","elephant"]],ans:"walrus",yomi:"せいうち"},
+ {kj:"海豚",parts:[["海","sea"],["豚","pig"]],ans:"dolphin",yomi:"いるか"},
+ {kj:"海牛",parts:[["海","sea"],["牛","cow"]],ans:"manatee",yomi:"かいぎゅう"},
+ {kj:"河豚",parts:[["河","river"],["豚","pig"]],ans:"pufferfish",yomi:"ふぐ"},
+ {kj:"栗鼠",parts:[["栗","chestnut"],["鼠","mouse"]],ans:"squirrel",yomi:"りす"},
+ {kj:"土竜",parts:[["土","earth"],["竜","dragon"]],ans:"mole",yomi:"もぐら"},
+ {kj:"熊猫",parts:[["熊","bear"],["猫","cat"]],ans:"panda",yomi:"ぱんだ"},
+ {kj:"南瓜",parts:[["南","south"],["瓜","melon"]],ans:"pumpkin",yomi:"かぼちゃ"},
+ {kj:"西瓜",parts:[["西","west"],["瓜","melon"]],ans:"watermelon",yomi:"すいか"}
+];
+const partPic=w=>IT[w]?src(IT[w]):Kit.art.url(w);
+
+/* ---------- optical illusions: first = what kids see first (the trap), hidden = the answer ---------- */
+const ILLUSIONS=[
+ {pic:"rabbit-duck",first:["a rabbit","ウサギ"],hidden:["a duck","アヒル"]},
+ {pic:"lady-oldlady",first:["a lady","女の人"],hidden:["a grandma","おばあさん"]},
+ {pic:"lady-skull",first:["a lady","女の人"],hidden:["a skull","がいこつ"]},
+ {pic:"vase-face",first:["a vase","花びん"],hidden:["two faces","二人の顔"]},
+ {pic:"books-man",first:["books","本"],hidden:["a man","男の人"]},
+ {pic:"island-bird",first:["an island","島"],hidden:["a bird","鳥"],flip:true}
+];
+
+/* ---------- 3-hint quiz (Unit 8: "Hint, please." "It's (a fruit). It's (green).") ---------- */
+const HINTS=[
+ {ans:"elephant",h:["It's an animal.","It's gray.","It's big."]},
+ {ans:"horse",h:["It's an animal.","It's brown.","It says \"Neigh!\""]},
+ {ans:"spider",h:["It's small.","It's black.","It has eight legs."]},
+ {ans:"squirrel",h:["It's an animal.","It's brown.","It's small and furry."]},
+ {ans:"jellyfish",h:["It's in the sea.","It's blue.","It's round."]},
+ {ans:"starfish",h:["It's in the sea.","It's pink.","It's a star."]},
+ {ans:"walrus",h:["It's in the sea.","It's brown.","It's big."]},
+ {ans:"apple",h:["It's a fruit.","It's red.","It's round."]},
+ {ans:"tomato",h:["It's a vegetable.","It's red.","It's round."]},
+ {ans:"strawberry",h:["It's a fruit.","It's red.","It's small."]},
+ {ans:"banana",h:["It's a fruit.","It's yellow.","It's long."]},
+ {ans:"watermelon",h:["It's a fruit.","It's green.","It's big."]},
+ {ans:"carrot",h:["It's a vegetable.","It's orange.","It's long."]},
+ {ans:"tsuchinoko",h:["It's a mystery!","It's brown.","It's a fat snake."]}
+];
+
+/* ---------- settings + class code ---------- */
+const TYPES=[{k:"pic",n:["Pictures","絵"]},{k:"kanji",n:["Kanji","漢字"]},{k:"ill",n:["Illusions","さっかく"]},{k:"hint",n:["3 hints","3ヒント"]}];
+const PSTYLES=[{k:"shadow",n:["Shadow","かげ"]},{k:"light",n:["Flashlight","懐中電灯"]},{k:"zoom",n:["Zoom out","ズームアウト"]},{k:"mix",n:["Mix","ミックス"]}];
+const MODES=[{n:["Steps (you press →)","ステップ（→で進む）"],t:0},{n:["Auto · slow","自動・ゆっくり"],t:10},{n:["Auto · medium","自動・ふつう"],t:7},{n:["Auto · fast","自動・はやい"],t:5}];
+const SETS=[{n:["Everything","全部"],g:null},{n:["Animals","動物"],g:["animal","sea","silly"]},{n:["Fruit and vegetables","くだもの・野菜"],g:["fruit","veg"]}];
+const ROUNDS=[6,10,12,15,18,24,0],TEAMS=[0,2,3,4,5,6,7,8];
+const codec=Kit.codec({game:"mystery-gallery",fields:[{k:"ty",n:16},{k:"ps",n:4},{k:"md",n:4},{k:"rn",n:8},{k:"tm",n:8},{k:"bn",n:2},{k:"set",n:4},{k:"pz",n:2}]});
+const DEFAULT={ty:15,ps:0,md:0,rn:1,tm:3,bn:1,set:0,pz:1};
+let S=(codec.decode(st.get("code",""))||{}).S||Object.assign({},DEFAULT);
+const fromLink=codec.fromHash();
+if(fromLink){S=fromLink.S;setTimeout(()=>Kit.toast(bi(["Class code "+fromLink.code+" loaded","クラスコード "+fromLink.code+" を読み込みました"])),300);}
+const code=()=>codec.encode(S);
+const inSet=k=>{const g=SETS[S.set]&&SETS[S.set].g;return !g||g.includes(IT[k].g);};
+
+/* build the round list: shuffle each type, then take them in turn so types mix */
+function makeRounds(){
+  const lists=[];
+  if(S.ty&1)lists.push(Kit.shuffle(ITEMS.filter(i=>!i.noshadow&&inSet(i.k)),Kit.RND).map(i=>({t:"pic",item:i,style:PSTYLES[S.ps].k==="mix"?["shadow","light","zoom"][Kit.ri(Kit.RND,3)]:PSTYLES[S.ps].k})));
+  if(S.ty&2)lists.push(Kit.shuffle(KANJI.slice(),Kit.RND).map(x=>({t:"kanji",x})));
+  if(S.ty&4)lists.push(Kit.shuffle(ILLUSIONS.slice(),Kit.RND).map(x=>({t:"ill",x})));
+  if(S.ty&8)lists.push(Kit.shuffle(HINTS.filter(h=>inSet(h.ans)),Kit.RND).map(x=>({t:"hint",x})));
+  const out=[];let more=true;
+  while(more){more=false;lists.forEach(l=>{if(l.length){out.push(l.shift());more=true;}});}
+  const n=ROUNDS[S.rn];return n?out.slice(0,n):out;
+}
+
+/* teams are Wyatt's animals */
+/* teams pick an icon from Wyatt's animals (Sahur is left out on purpose: too popular!) */
+const ICONS=[["dolphin","#6bb8ff"],["elephant","#b0b6c2"],["horse","#d9a066"],["jellyfish","#9fd6ff"],["squirrel","#ffb35a"],["starfish","#ff8f8f"],["walrus","#c9a27b"],["seahorse","#ffd23f"],
+  ["panda","#e6e6e6"],["pufferfish","#c9b48a"],["manatee","#a9b7c9"],["mole","#c9906b"],["spider","#9a8aa8"],["tsuchinoko","#d9b26b"]];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+let PICKS=(()=>{const v=st.get("icons",null);return Array.isArray(v)&&v.length===8&&v.every(k=>ICONS.some(x=>x[0]===k))&&new Set(v).size===8?v:ICONS.slice(0,8).map(x=>x[0]);})();
+function applyTeams(){Kit.TEAMS=PICKS.map(k=>{const it=IT[k],c=ICONS.find(x=>x[0]===k)[1];return {k,em:img(it),name:["Team "+cap(k),it.ja+"チーム"],c};});}
+applyTeams();
+
+Kit.setupToggles(st,{});Kit.fullscreen("#fsBtn");
+/* computer voice is OFF by default (Wyatt). The Voice switch turns it on. */
+const voiceOn=Kit.toggle("#voiceToggle",st,"voice",false,v=>{if(!v)try{speechSynthesis.cancel();}catch(e){}});
+["say","sayEach"].forEach(f=>{const o=Kit.speech[f];if(o)Kit.speech[f]=function(){return voiceOn.value?o.apply(Kit.speech,arguments):false;};});
+const scr=Kit.screens({onShow(id){
+  if(id!=="play"){stopRound();}
+  if(id==="home")$("#homeSlot").appendChild(panel);
+  if(id==="teams")drawTeamSel();
+  if(id==="teacher"){teach.slot.appendChild(panel);teach.refresh();}
+}});
+$("#goHome").onclick=()=>scr.show("home");
+
+const panel=document.createElement("div");panel.className="settings";
+panel.innerHTML=`
+ <div class="set-row"><h3>${bi(["Round types","問題の種類"])}</h3><div class="seg" id="setTy"></div></div>
+ <div class="set-row"><h3>${bi(["Picture rounds","絵の見せ方"])}</h3><div class="seg" id="setPs"></div></div>
+ <div class="set-row"><h3>${bi(["Pictures","絵のセット"])}</h3><div class="seg" id="setSet"></div></div>
+ <div class="set-row"><h3>${bi(["How it moves","進み方"])}</h3><div class="seg" id="setMd"></div></div>
+ <div class="set-row"><h3>${bi(["Exhibits","問題数"])}</h3><div class="seg" id="setRn"></div></div>
+ <div class="set-row"><h3>${bi(["Teams","チーム数"])}</h3><div class="seg" id="setTm"></div></div>
+ <div class="set-row"><h3>${bi(["Mystery prize cards","ミステリー賞品カード"])}</h3><div class="seg" id="setPz"></div></div>
+ <div class="set-row"><h3>${bi(["Kanji bonus (Japanese name)","漢字ボーナス（日本語の名前）"])}</h3><div class="seg" id="setBn"></div></div>
+ <div class="classcode"><div class="cc">${bi(["Class code","クラスコード"],true)}<b class="kitCode">----</b></div><div id="ccEntry"></div></div>`;
+Kit.codeEntry($("#ccEntry",panel),{codec,onCode(d){S=d.S;changed();Kit.toast(bi(["Code "+d.code+" loaded","コード "+d.code+" を読み込みました"]));}});
+function changed(){st.set("code",code());renderSettings();if(scr.current==="teacher")teach.refresh();}
+function renderSettings(){
+  Kit.seg($("#setTy",panel),TYPES.map(t=>({html:bi(t.n)})),(o,i)=>!!(S.ty&(1<<i)),(o,i)=>{const v=S.ty^(1<<i);if(v){S.ty=v;changed();}});
+  Kit.seg($("#setPs",panel),PSTYLES.map(r=>({html:bi(r.n)})),(o,i)=>S.ps===i,(o,i)=>{S.ps=i;changed();});
+  Kit.seg($("#setSet",panel),SETS.map(r=>({html:bi(r.n)})),(o,i)=>S.set===i,(o,i)=>{S.set=i;changed();});
+  Kit.seg($("#setMd",panel),MODES.map(r=>({html:bi(r.n)})),(o,i)=>S.md===i,(o,i)=>{S.md=i;changed();});
+  Kit.seg($("#setRn",panel),ROUNDS.map(n=>({html:n?String(n):bi(["All","全部"])})),(o,i)=>S.rn===i,(o,i)=>{S.rn=i;changed();});
+  Kit.seg($("#setTm",panel),TEAMS.map(n=>({html:n?String(n):bi(["Off","なし"])})),(o,i)=>S.tm===i,(o,i)=>{S.tm=i;changed();});
+  Kit.seg($("#setPz",panel),[{html:bi(["On","あり"])},{html:bi(["Off (just points)","なし（点数だけ）"])}],(o,i)=>S.pz===(i?0:1),(o,i)=>{S.pz=i?0:1;changed();});
+  Kit.seg($("#setBn",panel),[{html:bi(["On","あり"])},{html:bi(["Off","なし"])}],(o,i)=>S.bn===(i?0:1),(o,i)=>{S.bn=i?0:1;changed();});
+  Kit.badges(code());
+}
+
+/* =====================================================================
+   Round renderers. Each returns {steps, pts:[points per step], show(step), answer(), bonus?, stop()}
+   show(s) must work going forwards AND backwards (the teacher can press ←).
+   ===================================================================== */
+const box=()=>$("#gBox");
+function picRound(r){
+  const b=box();b.className="canvas";const it=r.item,style=r.style;
+  b.innerHTML=`<div class="sway">${img(it,"pic")}</div><div class="dark"></div><span class="qm">?</span>`;
+  const pic=$(".pic",b),dark=$(".dark",b);
+  const fx=25+Kit.RND()*50,fy=25+Kit.RND()*50;
+  let raf=0,alive=true,R=0,goalR=0,lx=50,ly=50,mouse=null,t0=performance.now(),ans=false;
+  const SH=["brightness(0) blur(16px)","brightness(0) blur(7px)","brightness(0)","brightness(.45) saturate(.4)"];
+  const LR=[11,18,27,38],ZM=[7,4.2,2.4,1.5];
+  if(style==="light"){
+    b.onmousemove=e=>{const q=b.getBoundingClientRect();mouse=[(e.clientX-q.left)/q.width*100,(e.clientY-q.top)/q.height*100];};
+    b.onmouseleave=()=>mouse=null;
+    const loop=t=>{if(!alive)return;const s=(t-t0)/1000;
+      const wx=50+Math.sin(s*0.31)*28,wy=50+Math.cos(s*0.23)*22;
+      const tx=mouse?mouse[0]:wx,ty=mouse?mouse[1]:wy;lx+=(tx-lx)*0.05;ly+=(ty-ly)*0.05;R+=(goalR-R)*0.05;
+      dark.style.background=R>=140?"none":`radial-gradient(circle at ${lx}% ${ly}%,transparent ${R}%,rgba(10,8,22,.97) ${R+5}%)`;
+      raf=requestAnimationFrame(loop);};
+    raf=requestAnimationFrame(loop);}
+  if(style==="zoom")pic.style.transformOrigin=`${fx}% ${fy}%`;
+  return {steps:4,pts:[4,3,2,1],label:{shadow:["Shadow","かげ"],light:["Flashlight","懐中電灯"],zoom:["Zoom","ズーム"]}[style],
+    show(s){ans=false;
+      if(style==="shadow")pic.style.filter=SH[s];
+      if(style==="light"){goalR=LR[s];}
+      if(style==="zoom"){pic.style.transform=`scale(${ZM[s]})`;}},
+    answer(){ans=true;pic.style.filter="none";pic.style.transform="scale(1)";goalR=160;const q=$(".qm",b);if(q)q.remove();},
+    item:it,say:its(it),cap:()=>`<div class="said">It's ${esc(it.a)}<em>${esc(it.k)}</em>!</div><span class="ja">${esc(it.ja)}</span>`,
+    stop(){alive=false;cancelAnimationFrame(raf);b.onmousemove=b.onmouseleave=null;}};
+}
+function kanjiRound(r){
+  const x=r.x,b=box(),it=IT[x.ans];b.className="canvas";
+  const cells=x.parts.map((p,i)=>`<div class="cell"><div class="glyph">${esc(p[0])}</div><div class="part" data-p="${i}"><img src="${partPic(p[1])}" alt=""><span>${esc(p[1])}</span></div></div>`);
+  b.innerHTML=`${img(it,"ghost")}<div class="kj"><div class="yomi" id="kYomi">${esc(x.yomi)}</div><div class="row">${cells.join('<div class="plus">+</div>')}</div></div>
+    <div class="ansl"><div class="side2"><div class="glyph">${esc(x.kj)}</div><div class="yomi" id="aYomi" style="font:700 clamp(20px,2.6vw,34px) 'M PLUS Rounded 1c',sans-serif;color:#8a3a8a;opacity:0;transition:opacity 1.2s">${esc(x.yomi)}</div></div>${img(it)}</div><span class="qm">?</span>`;
+  const parts=$$(".part",b),plus=$(".plus",b),ghost=$(".ghost",b),ansl=$(".ansl",b);
+  const sum=()=>x.parts.map(p=>p[1]).join(" + ")+" = ?";
+  return {steps:4,pts:[4,3,2,1],label:["Kanji","漢字"],
+    show(s){ansl.classList.remove("on");parts.forEach((p,i)=>p.classList.toggle("on",s>i));plus.classList.toggle("on",s>=2);ghost.classList.toggle("on",s>=3);
+      if(s===1||s===2)Kit.speech.say(x.parts[s-1][1],0.8);},
+    stepCap(s){return s===0?`<div class="ask">What's this?</div><span class="ja">この漢字、何の生き物？</span>`:
+      s<3?`<div class="ask">${esc(x.parts[s-1][0])} = <em style="font-style:normal;color:var(--accent)">${esc(x.parts[s-1][1])}</em></div>`:
+      `<div class="ask">${esc(sum())}</div>`;},
+    answer(){ansl.classList.add("on");const q=$(".qm",b);if(q)q.remove();},
+    bonus(){const y=$("#aYomi",b);if(y)y.style.opacity=1;Kit.sound.play("done");},
+    item:it,say:its(it),cap:()=>`<div class="said">${esc(x.parts.map(p=>p[1]).join(" + "))} = <em>${esc(it.k)}</em>!</div><span class="ja">It's ${esc(it.a)}${esc(it.k)}.</span>`,
+    stop(){}};
+}
+function illRound(r){
+  const x=r.x,b=box();b.className="canvas darkbg";
+  b.innerHTML=`<img class="pic" src="${IMG["ill:"+x.pic]||""}" alt="" draggable="false" style="inset:3%;width:94%;height:94%">`;
+  const pic=$(".pic",b);
+  const letters=x.hidden[0].replace(/^(a|an) /,"");
+  const hintL=letters.split("").map((c,i)=>c===" "?" ":i===0?c:"_").join(" ");
+  return {steps:3,pts:[3,2,1],label:["Illusion","さっかく"],
+    show(s){$$(".letters",b).forEach(e=>e.remove());
+      pic.style.transform=x.flip?`rotate(${[0,90,180][s]}deg)`:`scale(${[1,1.06,1.06][s]})`;
+      if(s===2&&!x.flip){const d=document.createElement("div");d.className="letters";d.textContent=hintL;b.appendChild(d);}},
+    stepCap(s){return s===0?`<div class="ask">What's this?</div><span class="ja">これは何？</span>`:
+      s===1?`<div class="ask">${x.flip?"Look... it's turning!":"Look again! Something is hiding."}</div><span class="ja">${x.flip?"よく見て…回っているよ！":"もう一度よく見て！何かがかくれているよ。"}</span>`:
+      `<div class="ask">${x.flip?"Upside down... What's this?":"Hint: "+esc(hintL)}</div>`;},
+    answer(){$$(".letters",b).forEach(e=>e.remove());if(x.flip)pic.style.transform="rotate(180deg)";},
+    trapWord:x.first,say:"It's "+x.first[0]+"... and "+x.hidden[0]+"!",
+    cap:()=>`<div class="said">It's ${esc(x.first[0])}... and <em>${esc(x.hidden[0])}</em>!</div><span class="ja">${esc(x.first[1])}…そして${esc(x.hidden[1])}！</span>`,
+    stop(){}};
+}
+function hintRound(r){
+  const x=r.x,it=IT[x.ans],b=box();b.className="canvas";
+  b.innerHTML=`<div class="hcard">${img(it,"pic")}<div class="big">?</div><ol class="hints"></ol></div>`;
+  const card=$(".hcard",b),pic=$(".pic",b),big=$(".big",b),list=$(".hints",b);
+  return {steps:3,pts:[3,2,1],label:["3 hints","3ヒント"],
+    show(s){card.classList.toggle("faint",s>=2);pic.style.filter="";pic.style.opacity="";big.style.opacity="";list.hidden=false;
+      list.innerHTML=x.h.slice(0,s+1).map((h,i)=>`<li${i<s?' style="animation:none"':""}><b>Hint ${i+1}</b>${esc(h)}</li>`).join("");Kit.speech.say(x.h[s],0.8);},
+    stepCap(s){return s<2?`<div class="ask">Hint, please!</div><span class="ja">ヒントをください！</span>`:`<div class="ask">What's this?</div><span class="ja">これは何？</span>`;},
+    answer(){card.classList.remove("faint");big.style.opacity=0;list.hidden=true;pic.style.opacity=1;pic.style.filter="none";},
+    item:it,say:its(it),cap:()=>`<div class="said">It's ${esc(it.a)}<em>${esc(it.k)}</em>!</div><span class="ja">${esc(it.ja)}</span>`,
+    stop(){}};
+}
+
+/* ---------- funny trap: a silly animal pops out (drawn, from Kit.art) ---------- */
+const POPS=[
+ {art:"chicken",cls:"",lines:[["Bawk! Not quite!","コケッ！ちょっとちがう！"],["Bawk bawk! Try again!","コケコケ！もう一回！"]]},
+ {art:"gorilla",cls:"",lines:[["Ooh ooh! So close!","ウホウホ！おしい！"],["Ooh ooh! Try again!","ウホッ！もう一回！"]]},
+ {art:"pig",cls:"slither",lines:[["Oink! Not quite!","ブー！ちょっとちがう！"],["Oink oink! So close!","ブーブー！おしい！"]]}
+];
+let popBag=Kit.bag([0,1,2]);
+function trap(done,special){
+  const b=box();$$(".popper,.popbub",b).forEach(e=>e.remove());
+  const P=POPS[popBag()],line=special||P.lines[Kit.ri(Kit.RND,P.lines.length)];
+  const a=document.createElement("div");a.className="popper "+P.cls;a.innerHTML=`<img src="${Kit.art.url(P.art)}" alt="">`;
+  const c=document.createElement("div");c.className="popbub";c.innerHTML=bi(line);
+  b.append(a,c);Kit.sound.play("boing");setTimeout(()=>Kit.speech.say(line[0],0.85),350);
+  setTimeout(()=>{a.remove();c.remove();done&&done();},3050);
+}
+
+/* ---------- team select screen ---------- */
+let selSlot=0;
+function drawTeamSel(){
+  Kit.seg($("#tCount"),TEAMS.map(k=>({html:k?String(k):bi(["No teams","なし"])})),(o,i)=>S.tm===i,(o,i)=>{S.tm=i;changed();selSlot=Math.min(selSlot,Math.max(0,TEAMS[i]-1));drawTeamSel();});
+  const n=nTeams();
+  $("#tSlots").innerHTML=n?PICKS.slice(0,n).map((k,i)=>`<button type="button" class="tslot ${i===selSlot?"sel":""}" data-s="${i}" style="border-color:${i===selSlot?"":ICONS.find(x=>x[0]===k)[1]}">${img(IT[k])}<span>Team ${esc(cap(k))}</span><small>${i+1}</small></button>`).join(""):`<p class="tsel-tip">${bi(["No teams: the whole class plays together, with no points.","チームなし：クラス全体で遊びます（点数なし）。"])}</p>`;
+  $$("#tSlots .tslot").forEach(b=>b.onclick=()=>{selSlot=+b.dataset.s;Kit.sound.play("click");drawTeamSel();});
+  const used=new Set(PICKS.slice(0,n));
+  $("#tPal").hidden=!n;
+  $("#tPal").innerHTML=ICONS.map(([k])=>`<button type="button" data-k="${k}" class="${used.has(k)&&PICKS[selSlot]!==k?"taken":""}" title="${esc(cap(k))}">${img(IT[k])}<span>${esc(cap(k))}</span></button>`).join("");
+  $$("#tPal button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(b.classList.contains("taken"))return;
+    const j=PICKS.indexOf(k);if(j>=0&&j!==selSlot){PICKS[j]=PICKS[selSlot];}   /* swap with a hidden team that had it */
+    PICKS[selSlot]=k;st.set("icons",PICKS);applyTeams();Kit.sound.play("ok");selSlot=(selSlot+1)%Math.max(1,nTeams());drawTeamSel();});
+}
+$("#tStart").onclick=()=>startGame();$("#tBack").onclick=()=>scr.show("home");
+
+/* =====================================================================
+   The game: steps, auto mode with pause, who's answering, points
+   ===================================================================== */
+const G={};
+/* scoreboard = team cards under the picture. Each card: click the name = "this team is answering" (pauses auto mode),
+   ✓ = right (points + prize card), ✗ = wrong (silly animal). Small −1/+1 to fix a score by hand. Scores may go below 0 (Wyatt). */
+const board=(()=>{let n=2,sc=[0,0];return {
+  get scores(){return sc.slice();},get n(){return n;},
+  set(k){n=k;sc=Array(k).fill(0);drawWho();},
+  add(i,pts){if(i<0||i>=n)return;sc[i]+=(pts??1);Kit.sound.play(pts<0?"click":"ok");G.bump=i;drawWho();G.bump=-1;},
+  leaders(){const top=Math.max(...sc);return sc.map((s,i)=>s===top?i:-1).filter(i=>i>=0);}};})();
+function nTeams(){return TEAMS[S.tm];}
+function setTeams(){
+  applyTeams();const n=nTeams();$("#teamBoard").hidden=!n;if(n)board.set(n);
+  $("#teamBoard").style.gridTemplateColumns=`repeat(${n>4?Math.ceil(n/2):Math.max(n,1)},minmax(0,1fr))`;
+  $("#gTip").hidden=!n;drawWho();
+}
+function drawWho(){
+  const n=nTeams();if(!n){$("#teamBoard").innerHTML="";return;}
+  const sc=board.scores,lock=!G.R||!!G.prize||(G.open&&G.scored);
+  $("#teamBoard").innerHTML=Array.from({length:n},(x,i)=>{const T=Kit.TEAMS[i];
+    return `<div class="tcard ${G.who===i?"ans":""} ${G.tried&&G.tried.has(i)?"tried":""} ${G.bump===i?"bump":""}" style="--tc:${T.c}">
+      <button type="button" class="tc-who" data-w="${i}" title="This team is answering">${T.em}<span>${esc(cap(T.k))}</span><b>${sc[i]??0}</b></button>
+      <div class="tc-yn"><button type="button" class="y" data-y="${i}" aria-label="${esc(T.name[0])} is right" ${lock?"disabled":""}>✓</button><button type="button" class="n" data-n="${i}" aria-label="${esc(T.name[0])} is wrong" ${lock||G.open?"disabled":""}>✗</button></div>
+      <div class="tc-adj"><button type="button" data-p="${i}" aria-label="plus one">+1</button><button type="button" data-m="${i}" aria-label="minus one">−1</button></div></div>`;}).join("");
+  $$("#teamBoard [data-w]").forEach(b=>b.onclick=()=>pickTeam(+b.dataset.w));
+  $$("#teamBoard [data-y]").forEach(b=>b.onclick=()=>teamRight(+b.dataset.y));
+  $$("#teamBoard [data-n]").forEach(b=>b.onclick=()=>teamWrong(+b.dataset.n));
+  $$("#teamBoard [data-p]").forEach(b=>b.onclick=()=>board.add(+b.dataset.p,1));
+  $$("#teamBoard [data-m]").forEach(b=>b.onclick=()=>board.add(+b.dataset.m,-1));
+}
+/* ✓: right answer. Works before the answer is shown, and also just after "Answer" if nobody has scored yet. */
+function teamRight(i){
+  if(!G.R||G.busy||G.prize||i>=nTeams())return;
+  if(!G.open)return reveal(i);
+  if(!G.scored){G.scored=true;award(i);drawWho();}
+}
+function teamWrong(i){if(!G.R||G.open||G.busy||G.prize)return;G.who=i;wrong();}
+function startGame(){
+  setTeams();
+  Object.assign(G,{i:0,list:makeRounds(),busy:false});
+  if(!G.list.length){Kit.toast(bi(["No exhibits for these settings","この設定では問題がありません"]));return;}
+  scr.show("play");nextRound();
+}
+function stopRound(){G.R&&G.R.stop();G.R=null;stopAuto();if(G.prize)closePrize();}
+function nextRound(){
+  stopRound();
+  if(G.i>=G.list.length)return endGame();
+  const r=G.list[G.i++];
+  G.R=r.t==="pic"?picRound(r):r.t==="kanji"?kanjiRound(r):r.t==="ill"?illRound(r):hintRound(r);
+  G.s=0;G.open=false;G.scored=false;G.bonusShown=false;G.who=-1;G.tried=new Set();G.busy=false;G.paused=false;
+  $("#gType").innerHTML=bi(G.R.label);
+  $("#gNum").textContent=G.i+"/"+G.list.length;
+  $("#gBonus").hidden=true;
+  G.R.show(0);drawStep();drawWho();
+  if(G.R.stepCap===undefined||r.t==="pic")setTimeout(()=>{if(scr.current==="play"&&!G.open&&G.R&&r.t!=="hint")Kit.speech.say("What's this?",0.85);},400);
+  startAuto();
+}
+function drawStep(){
+  const R=G.R;
+  const pts=G.open?0:R.pts[G.s];
+  $("#gPlaque").innerHTML=G.open?`Exhibit ${G.i}`:
+    `<span>Worth <b>${pts}</b> ${pts===1?"point":"points"}</span><span class="pts">${R.pts.map((p,i)=>`<i class="${i>=G.s?"on":""}"></i>`).join("")}</span><span>Step ${G.s+1} of ${R.steps}</span>`;
+  if(G.open){$("#gCap").innerHTML=R.cap();}
+  else $("#gCap").innerHTML=R.stepCap?R.stepCap(G.s):`<div class="ask">What's this?</div><span class="ja">これは何ですか？</span>`;
+  $("#gStep").innerHTML=G.open?(G.i>=G.list.length?bi(["See the results →","結果を見る"]):bi(["Next picture →","次の作品へ"])):G.s>=R.steps-1?bi(["Show the answer →","答えを見せる"]):bi(["Show more →","もっと見せる"]);
+  $("#gAnswer").disabled=G.open;drawWho();
+  $("#gBack").disabled=!G.open&&G.s===0;
+  $("#gPause").innerHTML=G.paused?bi(["▶ Play","再生"]):bi(["❚❚ Pause","一時停止"]);
+}
+function step(d){
+  if(!G.R||G.busy)return;
+  if(G.open){if(d>0)nextRound();else{G.open=false;G.R.show(G.s);drawStep();}return;}
+  const s=G.s+d;
+  if(s<0)return;
+  if(s>=G.R.steps)return reveal(-1);
+  G.s=s;G.R.show(s);Kit.sound.play("key");drawStep();resetAutoClock();
+}
+function reveal(team){
+  if(!G.R||G.open)return;
+  stopAuto();G.open=true;G.R.answer();
+  if(team>=0&&nTeams()){G.scored=true;award(team);}
+  Kit.sound.play("done");
+  setTimeout(()=>Kit.speech.say(G.R.say,0.8),300);
+  $("#gBonus").hidden=!(G.R.bonus&&S.bn);
+  G.who=-1;drawWho();drawStep();
+}
+function award(team){
+  const pts=G.R.pts[G.s],L=Math.round(G.s/Math.max(1,G.R.steps-1)*3);
+  if(S.pz&&nTeams()>1)setTimeout(()=>{openPrize(team,pts,L);drawWho();},900);else board.add(team,pts);
+}
+function pickTeam(i){
+  if(!G.R||G.open||i>=nTeams())return;
+  G.who=G.who===i?-1:i;
+  if(G.who>=0)pauseAuto(true);
+  Kit.sound.play("click");drawStep();
+}
+function correct(){if(!G.R||G.busy)return;if(G.open)return;reveal(G.who);}
+function wrong(){
+  if(!G.R||G.open||G.busy)return;
+  G.busy=true;if(G.who>=0)G.tried.add(G.who);G.who=-1;drawWho();
+  pauseAuto(true);
+  const special=G.R.trapWord?["Look again!","もう一度よく見て！"]:null;
+  trap(()=>{G.busy=false;},special);
+}
+function bonus(){if(!G.R||!G.open||!G.R.bonus||!S.bn||G.bonusShown)return;G.bonusShown=true;G.R.bonus();}
+
+/* auto mode: one step every few seconds. Pauses itself when a team answers, after a wrong answer, and at the last step. */
+function autoT(){return MODES[S.md].t;}
+function startAuto(){
+  stopAuto();const T=autoT();$("#gAuto").hidden=!T;$("#gPause").hidden=!T;if(!T)return;
+  G.paused=false;G.acc=0;G.last=performance.now();
+  const tick=t=>{if(!G.R)return;const dt=(t-G.last)/1000;G.last=t;
+    if(!G.paused&&!G.busy&&!G.open&&G.s<G.R.steps-1){G.acc+=dt;if(G.acc>=T){G.acc=0;G.s++;G.R.show(G.s);Kit.sound.play("key");drawStep();}}
+    $("#gAuto i").style.width=(G.open||G.s>=G.R.steps-1?100:Math.min(100,G.acc/T*100))+"%";
+    G.araf=requestAnimationFrame(tick);};
+  G.araf=requestAnimationFrame(tick);drawStep();
+}
+function stopAuto(){cancelAnimationFrame(G.araf);G.araf=0;}
+function resetAutoClock(){G.acc=0;}
+function pauseAuto(on){if(!autoT())return;G.paused=on;drawStep();}
+function togglePause(){if(!autoT()||G.open)return;G.paused=!G.paused;if(!G.paused&&G.who>=0){G.who=-1;drawWho();}drawStep();}
+
+/* =====================================================================
+   Mystery prize cards: after a correct answer the team picks 1 of 3 face-down cards.
+   base = the points on screen. w = weight (bigger = more common). rare:true = gold card.
+   need:"team" = the team then picks another team (steal / swap). Add new prizes at the END.
+   ===================================================================== */
+/* Luck: answering early is better. L = 0 (step 1, best) .. 3 (last step, worst).
+   v(arr) picks the number for this luck level. g:"good" cards get likelier early, g:"bad" cards get likelier late. */
+const LUCKW={good:[1.7,1.25,0.85,0.55],bad:[0.35,0.8,1.5,2.6]};
+const v=(a,L)=>a[L];
+const PRIZES=[
+ {k:"double",g:"good",c:["Double!","2倍！"],w:22,n:()=>["Double points!","得点2倍！"],d:(b,L)=>"+"+(b*2),run:(t,b,o,L)=>board.add(t,b*2)},
+ {k:"bonus",g:"good",c:["Bonus","ボーナス"],w:18,n:L=>["Bonus +"+v([5,4,3,2],L)+"!","ボーナス＋"+v([5,4,3,2],L)+"！"],d:(b,L)=>"+"+(b+v([5,4,3,2],L)),run:(t,b,o,L)=>board.add(t,b+v([5,4,3,2],L))},
+ {k:"plain",c:["Points","得点"],w:12,n:()=>["Points!","得点！"],d:b=>"+"+b,run:(t,b)=>board.add(t,b)},
+ {k:"steal",c:["Steal","うばう"],w:14,n:L=>["Steal "+v([5,4,3,2],L)+" points!",v([5,4,3,2],L)+"点うばう！"],need:"team",ask:["Steal from which team?","どのチームからうばう？"],d:(b,L)=>"+"+(b+v([5,4,3,2],L)),run:(t,b,o,L)=>{const k=v([5,4,3,2],L);board.add(o,-k);board.add(t,b+k);}},
+ {k:"swap",c:["Swap!","交換！"],w:8,n:()=>["Swap scores!","点数を交換！"],need:"team",ask:["Swap with which team?","どのチームと交換する？"],d:()=>"⇄",run:(t,b,o)=>{board.add(t,b);const s=board.scores,d=s[o]-s[t];board.add(t,d);board.add(o,-d);}},
+ {k:"oops",g:"bad",c:["Ghost!","おばけ！"],w:10,n:L=>["Oops! A ghost took "+v([1,2,3,4],L)+" points!","あれ！おばけに"+v([1,2,3,4],L)+"点とられた！"],d:(b,L)=>"-"+v([1,2,3,4],L),bad:true,run:(t,b,o,L)=>board.add(t,-v([1,2,3,4],L))},
+ {k:"jackpot",g:"good",c:["JACKPOT","大当たり"],w:4,rare:true,n:L=>["JACKPOT! +"+v([15,12,10,8],L)+"!","大当たり！＋"+v([15,12,10,8],L)+"！"],d:(b,L)=>"+"+(b+v([15,12,10,8],L)),run:(t,b,o,L)=>board.add(t,b+v([15,12,10,8],L))},
+ {k:"heist",g:"good",c:["HEIST","大どろぼう"],w:3,rare:true,n:()=>["Gallery heist! Take half of the top team's points!","大どろぼう！トップのチームの点数を半分うばう！"],d:()=>"½!",
+  run:(t,b)=>{board.add(t,b);const s=board.scores;let top=-1;s.forEach((x,i)=>{if(i!==t&&(top<0||x>s[top]))top=i;});if(top>=0&&s[top]>0){const h=Math.ceil(s[top]/2);board.add(top,-h);board.add(t,h);}}},
+ {k:"shuffle",c:["SHUFFLE","シャッフル"],w:2,rare:true,n:()=>["Mystery shuffle! Every team's score gets mixed up!","ミステリーシャッフル！全チームの点数がまざる！"],d:()=>"?!",
+  run:(t,b)=>{board.add(t,b);const s=board.scores,m=Kit.shuffle(s.slice(),Kit.RND);s.forEach((x,i)=>board.add(i,m[i]-x));}} ,
+ {k:"spell",c:["Spell it!","スペル！"],w:10,n:()=>["Spell the answer out loud for +3!","答えのスペルを言えたら＋3！"],need:"judge",ask:["Did they spell it?","スペルを言えた？"],d:b=>"+"+(b+3)+"?",run:(t,b,o)=>board.add(t,b+(o===1?3:0))},
+ {k:"gift",c:["Gift","プレゼント"],w:7,n:()=>["Gift! Give 3 points to another team!","プレゼント！ほかのチームに3点あげよう！"],need:"team",ask:["Give 3 points to which team? \"Here you are!\"","どのチームにあげる？「Here you are!」"],d:b=>"+"+b,run:(t,b,o)=>{board.add(t,b);board.add(o,3);}},
+ {k:"party",c:["Party!","パーティー"],w:6,n:()=>["Gallery party! Every team gets +2!","美術館パーティー！全チーム＋2！"],d:b=>"+"+(b+2),run:(t,b)=>{board.add(t,b);for(let i=0;i<nTeams();i++)board.add(i,2);}},
+ {k:"robin",c:["Robin Hood","ロビンフッド"],w:6,n:()=>["Robin Hood! The top team gives 3 points to the last team!","ロビンフッド！トップのチームが最下位のチームに3点あげる！"],d:b=>"+"+b,
+  run:(t,b)=>{board.add(t,b);const s=board.scores;let hi=0,lo=0;s.forEach((x,i)=>{if(x>s[hi])hi=i;if(x<s[lo])lo=i;});if(hi!==lo){board.add(hi,-3);board.add(lo,3);}}},
+ {k:"tsuchinoko",g:"good",pic:"tsuchinoko",c:["Tsuchinoko!","ツチノコ！"],w:3,rare:true,n:()=>["You found the legendary tsuchinoko! +7!","伝説のツチノコを見つけた！＋7！"],d:b=>"+"+(b+7),run:(t,b)=>board.add(t,b+7)},
+ {k:"sahur",pic:"Tung Tung Tung Sahur",c:["Sahur!","サフール！"],w:3,rare:true,n:()=>["Tung tung tung! Sahur bonks every other team for -1!","トゥントゥントゥン！ほかの全チーム－1！"],d:b=>"+"+b,run:(t,b)=>{board.add(t,b);for(let i=0;i<nTeams();i++)if(i!==t)board.add(i,-1);}}
+];
+const wOf=(p,L)=>p.w*(p.g?LUCKW[p.g][L]:1);
+const pickPrize=L=>{const tot=PRIZES.reduce((a,p)=>a+wOf(p,L),0);let r=Kit.RND()*tot;for(const p of PRIZES){if((r-=wOf(p,L))<0)return p;}return PRIZES[0];};
+const LUCKN=[["Super lucky!","超ラッキー！"],["Lucky!","ラッキー！"],["So-so luck","まあまあ"],["Spooky luck...","こわい運…"]];
+function openPrize(team,base,L){
+  const box=$("#gPrize"),T=Kit.TEAMS[team];
+  G.prize={team,base,L,cards:[pickPrize(L),pickPrize(L),pickPrize(L)],stage:"pick"};
+  box.hidden=false;
+  box.innerHTML=`<div class="pz-head">${T.em}<span>${bi([T.name[0]+", pick a mystery card!",T.name[1]+"、カードを1まい選んで！"])}<span class="pz-luck l${L}">${bi(LUCKN[L])} ${"★".repeat(4-L)}${"☆".repeat(L)}</span></span></div>
+    <div class="pz-cards">${G.prize.cards.map((p,i)=>`<button type="button" class="pz-card" data-i="${i}"><span class="pz-in"><span class="pz-back"><b>?</b><i>${i+1}</i></span><span class="pz-face ${p.rare?"rare":""} ${p.bad?"bad":""}">${p.pic?img(IT[p.pic],"pz-pic"):""}<b>${bi(p.c)}</b><em>${esc(p.d(base,L))}</em></span></span></button>`).join("")}</div>
+    <div class="pz-foot"></div>`;
+  $$(".pz-card",box).forEach(b=>b.onclick=()=>flipCard(+b.dataset.i));
+  Kit.sound.play("key");
+}
+function flipCard(i){
+  const P=G.prize;if(!P||P.stage!=="pick")return;
+  P.stage="flip";P.pick=i;const box=$("#gPrize"),cards=$$(".pz-card",box),p=P.cards[i];
+  cards[i].classList.add("flip","chosen");
+  Kit.sound.play(p.rare?"win":p.bad?"boing":"ok");
+  Kit.speech.say(p.n(P.L)[0],0.85);
+  setTimeout(()=>{if(G.prize===P){cards.forEach((c,k)=>{if(k!==i)c.classList.add("flip","missed");});$(".pz-head",box).innerHTML=`<span class="pz-say ${p.rare?"rare":""}">${bi(p.n(P.L))}</span>`;}},1100);
+  setTimeout(()=>{if(G.prize!==P)return;
+    if(p.need==="team"){P.stage="target";
+      $(".pz-foot",box).innerHTML=`<p>${bi(p.ask)}</p><div class="who">${Kit.TEAMS.slice(0,nTeams()).map((T,k)=>k===P.team?"":`<button type="button" data-t="${k}" style="--tc:${T.c}">${T.em}<span>${esc(T.name[0].replace("Team ",""))} · ${board.scores[k]}</span></button>`).join("")}</div>`;
+      $$(".pz-foot button",box).forEach(b=>b.onclick=()=>applyPrize(+b.dataset.t));}
+    else if(p.need==="judge"){P.stage="judge";
+      $(".pz-foot",box).innerHTML=`<p>${bi(p.ask)}</p><div class="btnrow"><button type="button" class="btn ok" data-j="1">${bi(["Yes! +3","できた！"])}</button><button type="button" class="btn no" data-j="0">${bi(["Not yet","まだ"])}</button></div>`;
+      $$(".pz-foot button",box).forEach(b=>b.onclick=()=>applyPrize(+b.dataset.j));}
+    else applyPrize(-1);
+  },1900);
+}
+function applyPrize(other){
+  const P=G.prize;if(!P||P.stage==="done")return;
+  P.cards[P.pick].run(P.team,P.base,other,P.L);P.stage="done";
+  $(".pz-foot",$("#gPrize")).innerHTML=`<button type="button" class="btn primary" id="pzDone">${bi(["Continue →","つづける"])}</button>`;
+  $("#pzDone").onclick=closePrize;
+}
+function closePrize(){$("#gPrize").hidden=true;$("#gPrize").innerHTML="";G.prize=null;drawWho();}
+function prizeKey(i){
+  const P=G.prize;if(!P)return;
+  if(P.stage==="pick"&&i>=0&&i<3)flipCard(i);
+  else if(P.stage==="target"&&i>=0&&i<nTeams()&&i!==P.team)applyPrize(i);
+  else if(P.stage==="judge"&&(i===0||i===1))applyPrize(i===0?1:0);
+  else if(P.stage==="done"&&i<0)closePrize();
+}
+
+function endGame(){
+  stopRound();Kit.sound.play("win");
+  const n=nTeams();
+  if(!n){Kit.result("#result",{title:["The gallery is closed!","美術館はおしまい！"],art:`<div class="artimg" style="width:180px;margin:auto">${img(IT["Tung Tung Tung Sahur"])}</div>`,nums:[{label:["Exhibits","作品"],value:G.list.length}],
+    buttons:[{label:["Play again","もう一度"],primary:true,onClick:startGame},{label:["Home","ホーム"],onClick:()=>scr.show("home")}]});}
+  else{const sc=board.scores,top=board.leaders(),T=Kit.TEAMS;
+    const title=top.length===1?[T[top[0]].name[0]+" wins!",T[top[0]].name[1]+"の勝ち！"]:["It's a tie!","引き分け！"];
+    Kit.result("#result",{title,art:`<div style="display:flex;justify-content:center;gap:12px">${top.map(i=>`<div class="artimg" style="width:140px">${T[i].em}</div>`).join("")}</div>`,
+      nums:sc.map((s,i)=>({label:T[i].name,value:s})),
+      buttons:[{label:["Play again","もう一度"],primary:true,onClick:startGame},{label:["Home","ホーム"],onClick:()=>scr.show("home")}]});}
+  scr.show("result");
+}
+$("#gStep").onclick=()=>step(1);$("#gBack").onclick=()=>step(-1);
+$("#gAnswer").onclick=()=>reveal(-1);$("#gBonus").onclick=bonus;
+$("#gPause").onclick=togglePause;
+$("#gHelp").onclick=()=>{const k=$("#gKeys");k.hidden=!k.hidden;$("#gHelp").setAttribute("aria-expanded",String(!k.hidden));};
+$("#gQuit").onclick=endGame;$("#goPlay").onclick=()=>scr.show("teams");
+const gKeys={"ArrowRight":()=>step(1),"ArrowLeft":()=>step(-1),"Enter":()=>step(1)," ":()=>autoT()&&!G.open?togglePause():step(1),
+  "c":()=>G.who>=0?teamRight(G.who):correct(),"x":wrong,"a":()=>reveal(-1),"b":bonus,"p":togglePause};
+for(let i=0;i<8;i++)gKeys[String(i+1)]=()=>pickTeam(i);
+Kit.keys(gKeys,()=>scr.current==="play"&&!G.prize);
+Kit.keys({"1":()=>prizeKey(0),"2":()=>prizeKey(1),"3":()=>prizeKey(2),"4":()=>prizeKey(3),"5":()=>prizeKey(4),"6":()=>prizeKey(5),"7":()=>prizeKey(6),"8":()=>prizeKey(7),"Enter":()=>prizeKey(-1)," ":()=>prizeKey(-1),"ArrowRight":()=>prizeKey(-1)},()=>scr.current==="play"&&!!G.prize);
+
+/* ---------- teacher page ---------- */
+const teach=Kit.teacher({mount:"#teacher",artifactUrl:ARTIFACT_URL,store:st,getCode:code,getName:()=>["Let's Try! 1 · Unit 8","Let's Try! 1・Unit 8"],
+  steps:[["Mystery Gallery runs on the projector from the teacher's PC. Students ask \"What's this?\" and answer \"It's a ___!\"","プロジェクターで先生のPCから進めます。「What's this?」と聞いて「It's a ___!」と答えます。"],
+         ["Each picture has steps. Press → (or Next step) to show more. Earlier steps are worth more points. ← goes back a step.","1問ずつステップがあります。→で次のステップ。早いステップほど高得点。←で1つもどります。"],
+         ["Before the game, pick the number of teams and each team's picture. Under the picture, each team has a ✓ and a ✗. Click ✓ when a team is right (they get the points shown and a prize card) or ✗ when they are wrong (a silly animal pops out, and the picture stays at the same step). Click a team's name to show they are answering (this pauses auto mode). Keyboard: 1 to 8, then C or X.","チームが答えるときは番号(1〜8)。正解はC（表示の点数が入ります）、ちがうときはX（おもしろいものが出て、絵はそのまま）。"],
+         ["Auto mode moves one step every few seconds. It pauses by itself when a team answers. Space pauses or plays.","自動モードは数秒ごとに進みます。チームが答えると自動で止まります。スペースで一時停止・再生。"],
+         ["Mystery prize cards (a setting): after a correct answer the team picks card 1, 2 or 3. Prizes: double points, bonus, steal, swap scores, a ghost takes points, and rare gold cards (jackpot, heist, shuffle everyone's scores). Answering at an earlier step means better luck: more good and gold cards and bigger numbers. Late answers bring more ghosts. New cards: Spell it (you judge, +3), Gift, Gallery party, Robin Hood, and rare Tsuchinoko (+7) and Sahur (every other team -1). On Spell it, press 1 for yes or 2 for not yet. For steal and swap the team picks another team.","ミステリー賞品カード（設定）：正解したチームがカード1〜3を選びます。2倍、＋3、3点うばう、点数交換、おばけに2点とられる、レアな金カード（大当たり＋10、大どろぼう、全チームシャッフル）。うばう・交換は相手チームを選びます。"],
+         ["Kanji rounds: after the answer, press B for the bonus Japanese name.","漢字の問題：答えのあとBでボーナス（日本語の名前）。"]],
+  note:"The class code keeps the round types, steps or auto mode, and number of exhibits the same on any PC."});
+$("#toTeacher").onclick=()=>scr.show("teacher");
+
+$("#heroPic").innerHTML=`<div class="frame" style="width:min(300px,100%)"><div class="canvas"><img class="pic" src="${IMG["Walrus"]||""}" alt="" style="filter:brightness(0) blur(3px)"><span class="qm">?</span></div></div>`;
+scr.show("home");renderSettings();
+window.WG={codec,ITEMS,KANJI,ILLUSIONS,HINTS,PRIZES,get S(){return S;},G,board,step,reveal,pickTeam,wrong,correct,bonus};
+})();
+</script>
