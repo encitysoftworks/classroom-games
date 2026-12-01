@@ -39,7 +39,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 .who button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 30%,var(--panel2))}
 .who button.tried{opacity:.45}
 /* the picture frame */
-.frame{position:relative;max-width:calc((100vh - 440px) * 4 / 3 + 44px);min-width:min(320px,100%);margin:0 auto;padding:18px;border-radius:6px;
+.frame{position:relative;max-width:calc((100vh - 450px) * 4 / 3 + 44px);min-width:min(320px,100%);margin:0 auto;padding:18px;border-radius:6px;
   background:linear-gradient(135deg,#f0cf7a,var(--gold) 30%,#f7dc8f 50%,var(--gold2) 75%,#e4b95a);box-shadow:0 0 0 4px #3a2a10,0 14px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.35);animation:breathe 9s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.008)}}
 .canvas{position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 40%,#fffaf0 0,var(--wall) 60%,#d9ccb0 100%);border:4px solid #3a2a10;overflow:hidden}
@@ -102,6 +102,48 @@ body.jp .popbub .ja{color:#6b6358;font-size:16px}
 @keyframes pop{0%{bottom:-80%}22%{bottom:-4%}30%{bottom:-9%}38%{bottom:-4%}46%{bottom:-9%}54%{bottom:-4%}80%{bottom:-4%}100%{bottom:-80%}}
 @keyframes slither{0%{left:-40%}45%{left:30%}60%{left:30%}100%{left:110%}}
 @keyframes bub{0%,18%{opacity:0;transform:translateX(-50%) scale(.7)}26%{opacity:1;transform:translateX(-50%) scale(1)}82%{opacity:1}100%{opacity:0}}
+/* team select */
+.tsel{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.tsel-h{font:400 clamp(24px,3vw,36px) var(--f-display);color:var(--accent);margin:0 0 10px}
+.tsel-tip{color:var(--muted);margin:10px 0 8px}
+.tslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tslot{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel2);color:var(--text);border:4px solid var(--edge);border-radius:14px;padding:8px;cursor:pointer;font:700 16px var(--f-body)}
+.tslot img{width:84px;height:84px;object-fit:contain}
+.tslot small{font:400 13px var(--f-display);color:var(--muted)}
+.tslot.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(233,196,106,.35)}
+.tpal{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:10px;background:rgba(0,0,0,.25);border-radius:14px}
+.tpal button{background:var(--wall);border:3px solid transparent;border-radius:12px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:700 12px var(--f-body);color:#1d1630;width:84px}
+.tpal button img{width:62px;height:62px;object-fit:contain}
+.tpal button:hover{border-color:var(--accent)}
+.tpal button.taken{opacity:.3;cursor:default}
+.howto{display:flex;flex-direction:column;gap:10px}
+.howto h3{margin:0;color:var(--accent)}
+.howto ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+.okc{color:#7fd18b}.noc{color:#ff8f8f}
+details.custom summary{cursor:pointer;font:700 16px var(--f-body);color:var(--muted)}
+details.custom summary small{font-weight:400}
+details.custom[open] summary{margin-bottom:10px}
+.sidetip{font-size:14px;color:var(--muted);text-align:center;margin:4px 0}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+/* team cards under the picture: one click for right or wrong */
+#teamBoard{display:grid;gap:8px;margin-top:4px}
+.tcard{display:flex;align-items:center;gap:6px;background:var(--panel);border:3px solid var(--tc);border-radius:12px;padding:4px 6px;min-width:0;transition:transform .5s,box-shadow .5s}
+.tcard.ans{box-shadow:0 0 0 4px var(--tc);transform:translateY(-3px)}
+.tcard.tried .tc-who{opacity:.5}
+.tcard.bump b{animation:bumpup .8s ease}
+@keyframes bumpup{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.tc-who{display:flex;align-items:center;gap:6px;flex:1;min-width:0;background:none;border:0;color:var(--text);cursor:pointer;padding:0;text-align:left}
+.tc-who img{width:40px;height:40px;object-fit:contain;flex:none}
+.tc-who span{font:700 14px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-who b{margin-left:auto;font:400 26px var(--f-display);padding-right:4px}
+.tc-yn{display:flex;gap:4px}
+.tc-yn button{width:44px;height:44px;border-radius:10px;font:700 24px var(--f-body);cursor:pointer;border:3px solid}
+.tc-yn .y{background:#2c4a32;border-color:#7fd18b;color:#bff0c6}
+.tc-yn .n{background:#4a2c2c;border-color:#e07a6b;color:#ffc9c0}
+.tc-yn button:disabled{opacity:.3;cursor:default}
+.tc-adj{display:flex;flex-direction:column;gap:2px}
+.tc-adj button{background:none;border:1px solid var(--edge);color:var(--muted);border-radius:6px;font:700 11px var(--f-body);padding:0 4px;cursor:pointer;line-height:16px}
+@media (max-width:860px){.tsel{grid-template-columns:minmax(0,1fr)}}
 /* mystery prize cards */
 .prize{position:absolute;inset:18px;z-index:8;background:rgba(14,11,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;padding:2%;animation:fadein .8s ease both}
 .pz-head{display:flex;align-items:center;gap:10px;font:700 clamp(16px,2vw,26px)/1.2 var(--f-letter);color:#fff;text-align:center}
@@ -165,17 +207,38 @@ body.jp .popbub .ja{color:#6b6358;font-size:16px}
     </div>
     <div class="modes">
       <div class="panel mode"><h2>Projector · teams</h2>
-        <p>Each picture shows a little more, one step at a time. Guess early for more points. Nothing moves while a team is answering.</p>
-        <p class="ja">1ステップずつ少しずつ見えてくるよ。早く当てるほど高得点。チームが答えている間は止まります。</p>
-        <button class="btn primary big" id="goPlay" type="button">Open the gallery<span class="ja">ゲームを始める</span></button></div>
+        <p>Each picture shows a little more, one step at a time. Guess early for more points, then flip a mystery prize card.</p>
+        <p class="ja">少しずつ見えてくるよ。早く当てるほど高得点。正解したらミステリーカードをめくろう。</p>
+        <button class="btn primary big" id="goPlay" type="button">Start ▶<span class="ja">はじめる</span></button></div>
     </div>
+    <details class="panel custom"><summary>Custom settings <span class="ja inl">細かい設定</span> <small>(round types, number of exhibits, auto mode…)</small></summary><div id="homeSlot"></div></details>
     <div class="more"><button class="btn" id="toTeacher" type="button">Teacher page<span class="ja">先生用ページ</span></button></div>
-    <div class="panel" id="homeSlot"></div>
+  </section>
+
+  <section class="screen" id="teams" hidden>
+    <div class="tsel">
+      <div class="tsel-main">
+        <h2 class="tsel-h">Choose your teams <span class="ja inl">チームを選ぼう</span></h2>
+        <div class="set-row"><h3>How many teams? <span class="ja inl">チームの数</span></h3><div class="seg" id="tCount"></div></div>
+        <p class="tsel-tip">Click a team, then click a picture for it.<span class="ja">チームをクリックして、絵を選んでね。</span></p>
+        <div class="tslots" id="tSlots"></div>
+        <div class="tpal" id="tPal"></div>
+      </div>
+      <div class="panel howto">
+        <h3>How to play <span class="ja inl">あそびかた</span></h3>
+        <ol>
+          <li>Press <b>Show more →</b> to show more of the picture.<span class="ja">「Show more →」で絵が少しずつ見えるよ。</span></li>
+          <li>When a team answers, click their <b class="okc">✓</b> if right or <b class="noc">✗</b> if wrong.<span class="ja">答えたチームの ✓（正解）か ✗（ちがう）をクリック。</span></li>
+          <li>Right answers flip a mystery prize card. Earlier = luckier!<span class="ja">正解するとミステリーカード。早いほどラッキー！</span></li>
+        </ol>
+        <button class="btn primary big" id="tStart" type="button">Start the game ▶<span class="ja">ゲーム開始</span></button>
+        <button class="btn small" id="tBack" type="button">← Back<span class="ja">もどる</span></button>
+      </div>
+    </div>
   </section>
 
   <section class="screen" id="play" hidden>
     <div class="hud"><span class="rolechip" id="gType">Shadow</span><span class="stat">Exhibit<b id="gNum">1/10</b></span>
-      <span class="stat">Teams</span><div class="seg" id="gTeams"></div>
       <button class="btn small" id="gQuit" type="button">Finish<span class="ja">終わる</span></button></div>
     <div class="proj">
       <div>
@@ -185,17 +248,14 @@ body.jp .popbub .ja{color:#6b6358;font-size:16px}
         <div class="caption" id="gCap"></div>
       </div>
       <div class="side">
-        <div class="btnrow"><button class="btn" id="gBack" type="button">← Back<span class="ja">もどる</span></button>
-          <button class="btn primary" id="gStep" type="button">Next step →<span class="ja">次へ</span></button></div>
+        <button class="btn primary big" id="gStep" type="button">Show more →<span class="ja">もっと見せる</span></button>
         <button class="btn" id="gPause" type="button" hidden>Pause<span class="ja">一時停止</span></button>
-        <h4>Who's answering?<span class="ja inl"> 答えるチーム</span></h4>
-        <div class="who" id="gWho"></div>
-        <div class="btnrow"><button class="btn ok" id="gYes" type="button">Correct!<span class="ja">正解</span></button>
-          <button class="btn no" id="gNo" type="button">Not quite!<span class="ja">ちがう</span></button></div>
-        <button class="btn" id="gAnswer" type="button">Show the answer<span class="ja">答えを見せる</span></button>
         <button class="btn" id="gBonus" type="button" hidden>Bonus: Japanese name<span class="ja">ボーナス：日本語の名前</span></button>
-        <button class="btn" id="gAsk" type="button">What's this?<span class="ja">これは何？</span></button>
-        <p class="keyhint" id="gKeys"><kbd>→</kbd> next step · <kbd>←</kbd> back<br><kbd>1</kbd>–<kbd>8</kbd> team answers<br><kbd>C</kbd> correct · <kbd>X</kbd> not quite<br><kbd>A</kbd> answer · <kbd>B</kbd> bonus · <kbd>W</kbd> What's this?</p>
+        <div class="btnrow"><button class="btn small" id="gBack" type="button">← Back<span class="ja">もどる</span></button>
+          <button class="btn small" id="gAnswer" type="button">Answer<span class="ja">答え</span></button></div>
+        <p class="sidetip" id="gTip">When a team answers, click their <b class="okc">✓</b> or <b class="noc">✗</b> below.<span class="ja">答えたチームの ✓ か ✗ をクリック。</span></p>
+        <button class="btn small ghost" id="gHelp" type="button" aria-expanded="false">? Keyboard shortcuts</button>
+        <p class="keyhint" id="gKeys" hidden><kbd>→</kbd> or <kbd>Space</kbd> show more · <kbd>←</kbd> back · <kbd>A</kbd> answer<br><kbd>1</kbd>–<kbd>8</kbd> pick a team, then <kbd>C</kbd> ✓ or <kbd>X</kbd> ✗<br><kbd>B</kbd> Japanese bonus · <kbd>P</kbd> pause (auto mode)</p>
       </div>
     </div>
     <div id="teamBoard"></div>
@@ -344,8 +404,13 @@ function makeRounds(){
 }
 
 /* teams are Wyatt's animals */
-const TEAMPIC=[["Dolphin","イルカ","#6bb8ff"],["Elephant","ゾウ","#b0b6c2"],["Horse","ウマ","#d9a066"],["Jellyfish","クラゲ","#9fd6ff"],["Squirrel","リス","#ffb35a"],["Starfish","ヒトデ","#ff8f8f"],["Walrus","セイウチ","#c9a27b"],["Seahorse","タツノオトシゴ","#ffd23f"]];
-Kit.TEAMS=TEAMPIC.map(([n,j,c])=>({em:`<img src="${IMG[n]||""}" alt="">`,name:["Team "+n,j+"チーム"],c}));
+/* teams pick an icon from Wyatt's animals (Sahur is left out on purpose: too popular!) */
+const ICONS=[["dolphin","#6bb8ff"],["elephant","#b0b6c2"],["horse","#d9a066"],["jellyfish","#9fd6ff"],["squirrel","#ffb35a"],["starfish","#ff8f8f"],["walrus","#c9a27b"],["seahorse","#ffd23f"],
+  ["panda","#e6e6e6"],["pufferfish","#c9b48a"],["manatee","#a9b7c9"],["mole","#c9906b"],["spider","#9a8aa8"],["tsuchinoko","#d9b26b"]];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+let PICKS=(()=>{const v=st.get("icons",null);return Array.isArray(v)&&v.length===8&&v.every(k=>ICONS.some(x=>x[0]===k))&&new Set(v).size===8?v:ICONS.slice(0,8).map(x=>x[0]);})();
+function applyTeams(){Kit.TEAMS=PICKS.map(k=>{const it=IT[k],c=ICONS.find(x=>x[0]===k)[1];return {k,em:img(it),name:["Team "+cap(k),it.ja+"チーム"],c};});}
+applyTeams();
 
 Kit.setupToggles(st,{});Kit.fullscreen("#fsBtn");
 /* computer voice is OFF by default (Wyatt). The Voice switch turns it on. */
@@ -354,6 +419,7 @@ const voiceOn=Kit.toggle("#voiceToggle",st,"voice",false,v=>{if(!v)try{speechSyn
 const scr=Kit.screens({onShow(id){
   if(id!=="play"){stopRound();}
   if(id==="home")$("#homeSlot").appendChild(panel);
+  if(id==="teams")drawTeamSel();
   if(id==="teacher"){teach.slot.appendChild(panel);teach.refresh();}
 }});
 $("#goHome").onclick=()=>scr.show("home");
@@ -480,24 +546,60 @@ function trap(done,special){
   setTimeout(()=>{a.remove();c.remove();done&&done();},3050);
 }
 
+/* ---------- team select screen ---------- */
+let selSlot=0;
+function drawTeamSel(){
+  Kit.seg($("#tCount"),TEAMS.map(k=>({html:k?String(k):bi(["No teams","なし"])})),(o,i)=>S.tm===i,(o,i)=>{S.tm=i;changed();selSlot=Math.min(selSlot,Math.max(0,TEAMS[i]-1));drawTeamSel();});
+  const n=nTeams();
+  $("#tSlots").innerHTML=n?PICKS.slice(0,n).map((k,i)=>`<button type="button" class="tslot ${i===selSlot?"sel":""}" data-s="${i}" style="border-color:${i===selSlot?"":ICONS.find(x=>x[0]===k)[1]}">${img(IT[k])}<span>Team ${esc(cap(k))}</span><small>${i+1}</small></button>`).join(""):`<p class="tsel-tip">${bi(["No teams: the whole class plays together, with no points.","チームなし：クラス全体で遊びます（点数なし）。"])}</p>`;
+  $$("#tSlots .tslot").forEach(b=>b.onclick=()=>{selSlot=+b.dataset.s;Kit.sound.play("click");drawTeamSel();});
+  const used=new Set(PICKS.slice(0,n));
+  $("#tPal").hidden=!n;
+  $("#tPal").innerHTML=ICONS.map(([k])=>`<button type="button" data-k="${k}" class="${used.has(k)&&PICKS[selSlot]!==k?"taken":""}" title="${esc(cap(k))}">${img(IT[k])}<span>${esc(cap(k))}</span></button>`).join("");
+  $$("#tPal button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(b.classList.contains("taken"))return;
+    const j=PICKS.indexOf(k);if(j>=0&&j!==selSlot){PICKS[j]=PICKS[selSlot];}   /* swap with a hidden team that had it */
+    PICKS[selSlot]=k;st.set("icons",PICKS);applyTeams();Kit.sound.play("ok");selSlot=(selSlot+1)%Math.max(1,nTeams());drawTeamSel();});
+}
+$("#tStart").onclick=()=>startGame();$("#tBack").onclick=()=>scr.show("home");
+
 /* =====================================================================
    The game: steps, auto mode with pause, who's answering, points
    ===================================================================== */
 const G={};
-const board=Kit.teams({mount:"#teamBoard",n:2,min:-Infinity});   /* scores may go below 0 (Wyatt) */
+/* scoreboard = team cards under the picture. Each card: click the name = "this team is answering" (pauses auto mode),
+   ✓ = right (points + prize card), ✗ = wrong (silly animal). Small −1/+1 to fix a score by hand. Scores may go below 0 (Wyatt). */
+const board=(()=>{let n=2,sc=[0,0];return {
+  get scores(){return sc.slice();},get n(){return n;},
+  set(k){n=k;sc=Array(k).fill(0);drawWho();},
+  add(i,pts){if(i<0||i>=n)return;sc[i]+=(pts??1);Kit.sound.play(pts<0?"click":"ok");G.bump=i;drawWho();G.bump=-1;},
+  leaders(){const top=Math.max(...sc);return sc.map((s,i)=>s===top?i:-1).filter(i=>i>=0);}};})();
 function nTeams(){return TEAMS[S.tm];}
 function setTeams(){
-  const n=nTeams();$("#teamBoard").hidden=!n;if(n)board.set(n);
+  applyTeams();const n=nTeams();$("#teamBoard").hidden=!n;if(n)board.set(n);
   $("#teamBoard").style.gridTemplateColumns=`repeat(${n>4?Math.ceil(n/2):Math.max(n,1)},minmax(0,1fr))`;
-  Kit.seg($("#gTeams"),TEAMS.map(k=>({html:k?String(k):bi(["Off","なし"])})),(o,i)=>S.tm===i,(o,i)=>{S.tm=i;changed();setTeams();drawWho();});
-  drawWho();
+  $("#gTip").hidden=!n;drawWho();
 }
 function drawWho(){
-  const n=nTeams();$("#gWho").innerHTML=Array.from({length:n},(x,i)=>{const T=Kit.TEAMS[i];
-    return `<button type="button" data-t="${i}" style="--tc:${T.c}" class="${G.who===i?"on":""} ${G.tried&&G.tried.has(i)?"tried":""}">${T.em}<span>${esc(T.name[0].replace("Team ",""))}</span></button>`;}).join("");
-  $$("#gWho button").forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
-  $("#gWho").previousElementSibling.hidden=!n;
+  const n=nTeams();if(!n){$("#teamBoard").innerHTML="";return;}
+  const sc=board.scores,lock=!G.R||!!G.prize||(G.open&&G.scored);
+  $("#teamBoard").innerHTML=Array.from({length:n},(x,i)=>{const T=Kit.TEAMS[i];
+    return `<div class="tcard ${G.who===i?"ans":""} ${G.tried&&G.tried.has(i)?"tried":""} ${G.bump===i?"bump":""}" style="--tc:${T.c}">
+      <button type="button" class="tc-who" data-w="${i}" title="This team is answering">${T.em}<span>${esc(cap(T.k))}</span><b>${sc[i]??0}</b></button>
+      <div class="tc-yn"><button type="button" class="y" data-y="${i}" aria-label="${esc(T.name[0])} is right" ${lock?"disabled":""}>✓</button><button type="button" class="n" data-n="${i}" aria-label="${esc(T.name[0])} is wrong" ${lock||G.open?"disabled":""}>✗</button></div>
+      <div class="tc-adj"><button type="button" data-p="${i}" aria-label="plus one">+1</button><button type="button" data-m="${i}" aria-label="minus one">−1</button></div></div>`;}).join("");
+  $$("#teamBoard [data-w]").forEach(b=>b.onclick=()=>pickTeam(+b.dataset.w));
+  $$("#teamBoard [data-y]").forEach(b=>b.onclick=()=>teamRight(+b.dataset.y));
+  $$("#teamBoard [data-n]").forEach(b=>b.onclick=()=>teamWrong(+b.dataset.n));
+  $$("#teamBoard [data-p]").forEach(b=>b.onclick=()=>board.add(+b.dataset.p,1));
+  $$("#teamBoard [data-m]").forEach(b=>b.onclick=()=>board.add(+b.dataset.m,-1));
 }
+/* ✓: right answer. Works before the answer is shown, and also just after "Answer" if nobody has scored yet. */
+function teamRight(i){
+  if(!G.R||G.busy||G.prize||i>=nTeams())return;
+  if(!G.open)return reveal(i);
+  if(!G.scored){G.scored=true;award(i);drawWho();}
+}
+function teamWrong(i){if(!G.R||G.open||G.busy||G.prize)return;G.who=i;wrong();}
 function startGame(){
   setTeams();
   Object.assign(G,{i:0,list:makeRounds(),busy:false});
@@ -510,7 +612,7 @@ function nextRound(){
   if(G.i>=G.list.length)return endGame();
   const r=G.list[G.i++];
   G.R=r.t==="pic"?picRound(r):r.t==="kanji"?kanjiRound(r):r.t==="ill"?illRound(r):hintRound(r);
-  G.s=0;G.open=false;G.bonusShown=false;G.who=-1;G.tried=new Set();G.busy=false;G.paused=false;
+  G.s=0;G.open=false;G.scored=false;G.bonusShown=false;G.who=-1;G.tried=new Set();G.busy=false;G.paused=false;
   $("#gType").innerHTML=bi(G.R.label);
   $("#gNum").textContent=G.i+"/"+G.list.length;
   $("#gBonus").hidden=true;
@@ -525,7 +627,8 @@ function drawStep(){
     `<span>Worth <b>${pts}</b> ${pts===1?"point":"points"}</span><span class="pts">${R.pts.map((p,i)=>`<i class="${i>=G.s?"on":""}"></i>`).join("")}</span><span>Step ${G.s+1} of ${R.steps}</span>`;
   if(G.open){$("#gCap").innerHTML=R.cap();}
   else $("#gCap").innerHTML=R.stepCap?R.stepCap(G.s):`<div class="ask">What's this?</div><span class="ja">これは何ですか？</span>`;
-  $("#gStep").innerHTML=G.open?(G.i>=G.list.length?bi(["See the results →","結果を見る"]):bi(["Next exhibit →","次の作品へ"])):G.s>=R.steps-1?bi(["Show the answer →","答えを見せる"]):bi(["Next step →","次へ"]);
+  $("#gStep").innerHTML=G.open?(G.i>=G.list.length?bi(["See the results →","結果を見る"]):bi(["Next picture →","次の作品へ"])):G.s>=R.steps-1?bi(["Show the answer →","答えを見せる"]):bi(["Show more →","もっと見せる"]);
+  $("#gAnswer").disabled=G.open;drawWho();
   $("#gBack").disabled=!G.open&&G.s===0;
   $("#gPause").innerHTML=G.paused?bi(["▶ Play","再生"]):bi(["❚❚ Pause","一時停止"]);
 }
@@ -540,17 +643,21 @@ function step(d){
 function reveal(team){
   if(!G.R||G.open)return;
   stopAuto();G.open=true;G.R.answer();
-  if(team>=0&&nTeams()){if(S.pz&&nTeams()>1)setTimeout(()=>openPrize(team,G.R.pts[G.s],Math.round(G.s/Math.max(1,G.R.steps-1)*3)),900);else board.add(team,G.R.pts[G.s]);}
+  if(team>=0&&nTeams()){G.scored=true;award(team);}
   Kit.sound.play("done");
   setTimeout(()=>Kit.speech.say(G.R.say,0.8),300);
   $("#gBonus").hidden=!(G.R.bonus&&S.bn);
   G.who=-1;drawWho();drawStep();
 }
+function award(team){
+  const pts=G.R.pts[G.s],L=Math.round(G.s/Math.max(1,G.R.steps-1)*3);
+  if(S.pz&&nTeams()>1)setTimeout(()=>{openPrize(team,pts,L);drawWho();},900);else board.add(team,pts);
+}
 function pickTeam(i){
   if(!G.R||G.open||i>=nTeams())return;
   G.who=G.who===i?-1:i;
   if(G.who>=0)pauseAuto(true);
-  Kit.sound.play("click");drawWho();drawStep();
+  Kit.sound.play("click");drawStep();
 }
 function correct(){if(!G.R||G.busy)return;if(G.open)return;reveal(G.who);}
 function wrong(){
@@ -643,7 +750,7 @@ function applyPrize(other){
   $(".pz-foot",$("#gPrize")).innerHTML=`<button type="button" class="btn primary" id="pzDone">${bi(["Continue →","つづける"])}</button>`;
   $("#pzDone").onclick=closePrize;
 }
-function closePrize(){$("#gPrize").hidden=true;$("#gPrize").innerHTML="";G.prize=null;}
+function closePrize(){$("#gPrize").hidden=true;$("#gPrize").innerHTML="";G.prize=null;drawWho();}
 function prizeKey(i){
   const P=G.prize;if(!P)return;
   if(P.stage==="pick"&&i>=0&&i<3)flipCard(i);
@@ -665,11 +772,12 @@ function endGame(){
   scr.show("result");
 }
 $("#gStep").onclick=()=>step(1);$("#gBack").onclick=()=>step(-1);
-$("#gYes").onclick=correct;$("#gNo").onclick=wrong;$("#gAnswer").onclick=()=>reveal(-1);$("#gBonus").onclick=bonus;
-$("#gPause").onclick=togglePause;$("#gAsk").onclick=()=>Kit.speech.say("What's this?",0.85);
-$("#gQuit").onclick=endGame;$("#goPlay").onclick=startGame;
+$("#gAnswer").onclick=()=>reveal(-1);$("#gBonus").onclick=bonus;
+$("#gPause").onclick=togglePause;
+$("#gHelp").onclick=()=>{const k=$("#gKeys");k.hidden=!k.hidden;$("#gHelp").setAttribute("aria-expanded",String(!k.hidden));};
+$("#gQuit").onclick=endGame;$("#goPlay").onclick=()=>scr.show("teams");
 const gKeys={"ArrowRight":()=>step(1),"ArrowLeft":()=>step(-1),"Enter":()=>step(1)," ":()=>autoT()&&!G.open?togglePause():step(1),
-  "c":correct,"x":wrong,"a":()=>reveal(-1),"b":bonus,"w":()=>$("#gAsk").click(),"p":togglePause};
+  "c":()=>G.who>=0?teamRight(G.who):correct(),"x":wrong,"a":()=>reveal(-1),"b":bonus,"p":togglePause};
 for(let i=0;i<8;i++)gKeys[String(i+1)]=()=>pickTeam(i);
 Kit.keys(gKeys,()=>scr.current==="play"&&!G.prize);
 Kit.keys({"1":()=>prizeKey(0),"2":()=>prizeKey(1),"3":()=>prizeKey(2),"4":()=>prizeKey(3),"5":()=>prizeKey(4),"6":()=>prizeKey(5),"7":()=>prizeKey(6),"8":()=>prizeKey(7),"Enter":()=>prizeKey(-1)," ":()=>prizeKey(-1),"ArrowRight":()=>prizeKey(-1)},()=>scr.current==="play"&&!!G.prize);
@@ -678,7 +786,7 @@ Kit.keys({"1":()=>prizeKey(0),"2":()=>prizeKey(1),"3":()=>prizeKey(2),"4":()=>pr
 const teach=Kit.teacher({mount:"#teacher",artifactUrl:ARTIFACT_URL,store:st,getCode:code,getName:()=>["Let's Try! 1 · Unit 8","Let's Try! 1・Unit 8"],
   steps:[["Mystery Gallery runs on the projector from the teacher's PC. Students ask \"What's this?\" and answer \"It's a ___!\"","プロジェクターで先生のPCから進めます。「What's this?」と聞いて「It's a ___!」と答えます。"],
          ["Each picture has steps. Press → (or Next step) to show more. Earlier steps are worth more points. ← goes back a step.","1問ずつステップがあります。→で次のステップ。早いステップほど高得点。←で1つもどります。"],
-         ["When a team answers, press its number (1 to 8). Then C for correct (the team gets the points shown) or X for not quite (a silly animal pops out, and the picture stays at the same step).","チームが答えるときは番号(1〜8)。正解はC（表示の点数が入ります）、ちがうときはX（おもしろいものが出て、絵はそのまま）。"],
+         ["Before the game, pick the number of teams and each team's picture. Under the picture, each team has a ✓ and a ✗. Click ✓ when a team is right (they get the points shown and a prize card) or ✗ when they are wrong (a silly animal pops out, and the picture stays at the same step). Click a team's name to show they are answering (this pauses auto mode). Keyboard: 1 to 8, then C or X.","チームが答えるときは番号(1〜8)。正解はC（表示の点数が入ります）、ちがうときはX（おもしろいものが出て、絵はそのまま）。"],
          ["Auto mode moves one step every few seconds. It pauses by itself when a team answers. Space pauses or plays.","自動モードは数秒ごとに進みます。チームが答えると自動で止まります。スペースで一時停止・再生。"],
          ["Mystery prize cards (a setting): after a correct answer the team picks card 1, 2 or 3. Prizes: double points, bonus, steal, swap scores, a ghost takes points, and rare gold cards (jackpot, heist, shuffle everyone's scores). Answering at an earlier step means better luck: more good and gold cards and bigger numbers. Late answers bring more ghosts. New cards: Spell it (you judge, +3), Gift, Gallery party, Robin Hood, and rare Tsuchinoko (+7) and Sahur (every other team -1). On Spell it, press 1 for yes or 2 for not yet. For steal and swap the team picks another team.","ミステリー賞品カード（設定）：正解したチームがカード1〜3を選びます。2倍、＋3、3点うばう、点数交換、おばけに2点とられる、レアな金カード（大当たり＋10、大どろぼう、全チームシャッフル）。うばう・交換は相手チームを選びます。"],
          ["Kanji rounds: after the answer, press B for the bonus Japanese name.","漢字の問題：答えのあとBでボーナス（日本語の名前）。"]],
