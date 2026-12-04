@@ -45,6 +45,27 @@ button{font:inherit;color:inherit}
 .tb-tools{display:flex;gap:8px;flex-wrap:wrap}
 #scaryToggle{display:none}
 body[data-th="school"] #scaryToggle{display:inline-flex}
+body[data-th="schoolday"]{--accent:#ffb84d}
+#gSchool .target{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border:2px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+#gSchool .target canvas{background:#fffaf0;border-radius:8px;flex:none}
+#gSchool .target b{font-size:clamp(18px,2.2vw,24px);display:block}
+#gSchool .smap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px}
+#gSchool .smap canvas#gSMap{max-width:100%}
+#gSchool .rooms{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#gSchool .room{display:inline-flex;align-items:center;gap:4px;font-size:13px;border:1px solid var(--edge);border-radius:6px;padding:2px 6px 2px 2px;flex-wrap:wrap}
+#gSchool .room canvas{background:#fffaf0;border-radius:4px}
+#gSchool .room .ja{display:none;font-size:11px}body.jp #gSchool .room .ja{display:inline}
+#gSchool .room.on{border:2px solid var(--accent);font-weight:700}
+#gSchool .ask{margin-top:14px}
+.fin-card{max-width:560px;max-height:100%;overflow:auto;gap:6px}
+.fin-card canvas{width:100%;max-width:220px;image-rendering:pixelated;border-radius:6px}
+.fin-card .say{font-size:clamp(18px,2.4vw,26px);font-weight:700}
+.fin-card .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.fin-card .chip{font-size:12px}.fin-card p{margin:2px 0}
+#rulesList{text-align:left;line-height:1.7;font-family:"DotGothic16",monospace}
+.wonders .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;text-align:left;width:100%}
+.wonders ol{padding-left:22px;margin:6px 0}.wonders li{margin-bottom:6px;color:#8a8496}.wonders li.got{color:inherit}
+.wonders li b{display:block}.wonders li span{font-size:12px}
 .tog{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--edge);border-radius:20px;padding:5px 12px 5px 8px;cursor:pointer;font-size:13px;font-weight:700}
 .tog::before{content:"";width:28px;height:16px;border-radius:9px;background:var(--edge);box-shadow:inset 0 0 0 2px var(--edge);transition:background .15s}
 .tog[aria-pressed="true"]::before{background:var(--go);background-image:radial-gradient(circle at 21px 8px,#fff 5px,transparent 5.5px)}
@@ -339,6 +360,21 @@ body[data-th="street"]{--accent:#ffb36b}
       </article>
     </div>
 
+    <div class="lessons" style="margin-top:14px">
+      <article class="lesson">
+        <div class="lesson-pic"><canvas id="schoolPic" width="320" height="200" aria-label="A school hallway at night"></canvas></div>
+        <div class="lesson-body">
+          <div class="lesson-top"><h3>School: Where is it?</h3><span class="tag">Let's Try 2 · Unit 8</span></div>
+          <p class="ja-line">学校案内：部屋まで道案内しよう（昼の学校・夜の学校）</p>
+          <ul class="say">
+            <li>Go straight.</li><li>Turn right. / Turn left.</li><li>Stop!</li><li>This is the music room.</li><li>This is my favorite place. Why? I like music.</li>
+          </ul>
+          <p class="small">Every door looks the same. Only the Guide's map shows the rooms. Day school or Night School.<span class="ja">ドアは全部同じに見えるよ。部屋がわかるのはガイドの地図だけ。</span></p>
+          <div class="row"><button class="btn small" type="button" data-solo="2">Practice alone<span class="ja">ひとりで練習</span></button><button class="btn small" type="button" id="toWonders">School Wonders<span class="ja">学校の七不思議</span></button></div>
+        </div>
+      </article>
+    </div>
+
     <h2 class="section-title">How to play <span class="ja">あそびかた</span></h2>
     <ol class="howto">
       <li>Sit so the Guide can't see the Adventurer's screen.<span class="ja">ガイドは冒険者の画面を見ないようにすわろう。</span></li>
@@ -370,7 +406,7 @@ body[data-th="street"]{--accent:#ffb36b}
       <h2>Solo practice<span class="ja">ひとりで練習</span></h2>
       <p class="hint">The computer is your guide. Listen to the directions and find the goal.<span class="ja">コンピューターがガイドになるよ。英語をよく聞いてゴールを見つけよう。</span></p>
       <div class="field"><span class="lbl">Lesson <span class="ja">レッスン</span></span>
-        <div class="seg" data-sk="mission"><button type="button" data-v="0">Directions<span class="ja">道案内</span></button><button type="button" data-v="1">Travel: "I want to ~"<span class="ja">旅行：真夜中の魔法列車</span></button></div></div>
+        <div class="seg" data-sk="mission"><button type="button" data-v="0">Directions<span class="ja">道案内</span></button><button type="button" data-v="1">Travel: "I want to ~"<span class="ja">旅行：真夜中の魔法列車</span></button><button type="button" data-v="2">School<span class="ja">学校案内</span></button></div></div>
       <div class="field" id="sTheme"><span class="lbl">Theme <span class="ja">テーマ</span></span>
         <div class="seg" data-sk="theme" id="soloThemes"></div></div>
       <div class="field" id="sDir"><span class="lbl">Directions <span class="ja">表現</span></span>
@@ -426,6 +462,27 @@ body[data-th="street"]{--accent:#ffb36b}
           <button class="btn small" id="chHear" type="button">Hear again<span class="ja">もう一度聞く</span></button>
         </div>
       </div>
+      <div class="veil" id="finale" hidden>
+        <div class="veil-card fin-card">
+          <canvas id="finPic" width="320" height="200" aria-label="The room"></canvas>
+          <span class="summary">Say it to your Guide! <span class="ja" style="display:inline">ガイドに言おう！</span></span>
+          <span class="say" id="finSay"></span><span class="ja" id="finSayJa"></span>
+          <div id="finFav">
+            <p><b>"This is my favorite place."</b> <span class="ja">「ここはお気に入りの場所です。」</span></p>
+            <p>Your Guide asks: <b>"Why?"</b> You answer: <b>"I like ___."</b><span class="ja">ガイド「どうして？」→ あなた「〜が好きだから。」</span></p>
+            <div class="chips" id="finLikes"></div>
+            <p class="summary" id="finRes"></p>
+          </div>
+          <button class="btn primary big" id="finDone" type="button">Finish!<span class="ja">おわり！</span></button>
+        </div>
+      </div>
+      <div class="veil" id="rules" hidden>
+        <div class="veil-card">
+          <h3>NIGHT SCHOOL RULES</h3><span class="ja">夜の学校のルール</span>
+          <ol id="rulesList"></ol>
+          <button class="btn primary" id="rulesOk" type="button">I understand<span class="ja">わかった</span></button>
+        </div>
+      </div>
       <div class="veil" id="focusVeil" hidden><button class="btn primary big" id="focusBtn" type="button">Click here to keep playing<span class="ja">ここをクリックして続ける</span></button></div>
       <div class="veil" id="result" hidden>
         <div class="veil-card">
@@ -439,6 +496,7 @@ body[data-th="street"]{--accent:#ffb36b}
             <div><span>Score</span><b id="resScore">0</b></div>
           </div>
           <button class="btn primary big" id="resSwap" type="button">Swap roles! Be the Guide<span class="ja">役割を交代！次はガイド</span></button>
+          <p class="nextcode" id="resWonder" hidden></p>
           <p class="nextcode" id="resNext"></p>
           <div class="row" style="justify-content:center">
             <button class="btn small" id="resAgain" type="button">Same maze again<span class="ja">もう一度</span></button>
@@ -478,6 +536,7 @@ body[data-th="street"]{--accent:#ffb36b}
           <ol class="script" id="gScript"></ol>
         </div>
         <div id="gTravel" hidden></div>
+        <div id="gSchool" hidden></div>
         <div id="gMapWrap" class="mapwrap" hidden>
           <h3 style="align-self:flex-start">Your map <span class="ja">あなたの地図</span></h3>
           <p class="hint" id="gMapHint" style="align-self:flex-start"></p>
@@ -494,7 +553,7 @@ body[data-th="street"]{--accent:#ffb36b}
           <li id="gTipBasic" hidden>"Go straight" = walk to the end of the road. One press of ↑ does it.<span class="ja">「まっすぐ」＝つきあたりまで進む。↑を1回おせばOK。</span></li>
           <li id="gTipSee" hidden>At the end, your partner must look the right way to find it. Say "You can see it on your left / right."<span class="ja">最後に、冒険者は正しい方向を向かないといけないよ。「左／右に見えるよ」と伝えよう。</span></li>
           <li>Left and right are from the Adventurer's point of view.<span class="ja">左右は冒険者から見た向きだよ。</span></li>
-          <li>1 block = from one crossing to the next.<span class="ja">1ブロック＝交差点から次の交差点まで。</span></li>
+          <li id="gTipBlock">1 block = from one crossing to the next.<span class="ja">1ブロック＝交差点から次の交差点まで。</span></li>
           <li>Wait for your partner before the next line.<span class="ja">パートナーが動き終わるまで待とう。</span></li>
         </ul>
       </aside>
@@ -518,7 +577,20 @@ body[data-th="street"]{--accent:#ffb36b}
           <div class="seg" data-k="mission">
             <button type="button" data-v="0">Directions<span class="ja">道案内</span></button>
             <button type="button" data-v="1">Travel: "I want to ~"<span class="ja">旅行：真夜中の魔法列車</span></button>
+            <button type="button" data-v="2">School: Let's Try 2 Unit 8<span class="ja">学校案内（LT2 Unit 8）</span></button>
           </div>
+        </div>
+        <div class="field" id="fSchTh" hidden>
+          <span class="lbl">School <span class="ja">学校</span></span>
+          <div class="seg" data-k="sth"><button type="button" data-v="0">Day school<span class="ja">昼の学校</span></button><button type="button" data-v="1">Night School<span class="ja">夜の学校</span></button><button type="button" data-v="2">Mix<span class="ja">ミックス</span></button></div>
+        </div>
+        <div class="field" id="fFloors" hidden>
+          <span class="lbl">Size <span class="ja">大きさ</span></span>
+          <div class="seg" data-k="floors"><button type="button" data-v="0">One floor<span class="ja">1階だけ</span></button><button type="button" data-v="1">Two floors + stairs<span class="ja">2階建て＋階段</span></button></div>
+        </div>
+        <div class="field" id="fFav" hidden>
+          <span class="lbl">"This is my favorite place." ending <span class="ja">お気に入りの場所トーク</span></span>
+          <div class="seg" data-k="fav"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div>
         </div>
         <div class="field" id="fPresets">
           <span class="lbl">Quick settings <span class="ja">かんたん設定</span></span>
@@ -566,7 +638,7 @@ body[data-th="street"]{--accent:#ffb36b}
           <span class="lbl">"You can see it on your ___." <span class="ja">「〜に見えるよ」</span></span>
           <div class="seg" data-k="see"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div>
         </div>
-        <div class="field">
+        <div class="field" id="fTraps">
           <span class="lbl">Funny traps on wrong turns <span class="ja">まちがえるとワナ</span></span>
           <div class="seg" data-k="traps"><button type="button" data-v="1">On · sends back 1 step</button><button type="button" data-v="0">Off · free to wander</button></div>
           <p class="summary" id="tFreeNote" hidden>Map only: any path to the goal counts, so free movement is always on.<span class="ja">地図のみ：どの道でもゴールできるので、ワナは自動でオフになります。</span></p>
@@ -607,6 +679,12 @@ body[data-th="street"]{--accent:#ffb36b}
     </div>
   </section>
   </main>
+</div>
+<div class="qrbig wonders" id="wonders" hidden role="dialog" aria-label="School Wonders">
+  <h2>School Wonders<span class="ja" style="font-family:var(--f-body);font-size:.5em">学校の七不思議（このパソコンの記録）</span></h2>
+  <p class="url">Find them by playing the School lesson. They are saved on this computer.</p>
+  <div class="wgrid" id="wonList"></div>
+  <button class="btn" id="wonClose" type="button">Close<span class="ja">閉じる</span></button>
 </div>
 <div class="qrbig" id="qrBig" hidden role="dialog" aria-label="QR code for the class">
   <h2>Scan to play!<span class="ja" style="font-family:var(--f-body);font-size:.5em">QRコードを読み取ってね！</span></h2>
@@ -936,7 +1014,115 @@ const TRAVEL={
     return DIRECTIONS.text(l);
   }
 };
-const MISSIONS=[DIRECTIONS,TRAVEL];
+/* ---------- Mission 2: School (Let's Try 2 Unit 8: "Go straight. Turn right. Stop. This is the music room.") ----------
+   A made-up school: one floor, or two floors joined by stairs. Every dead end is a door.
+   The Adventurer sees blank doors; only the Guide's map says which room is which.
+   One press of forward walks to the next corner (a place where you can turn) or to the end of the hall.
+   Code fields: theme 0 = day school, 1 = Night School · dir 0/1 = one/two floors · see 1 = favorite-place ending.
+   Never reorder PLACES: the order decides which room goes behind which door. */
+const PLACES=[
+  {k:"classroom",en:"classroom",ja:"教室",like:"my friends",likeJa:"友だち"},
+  {k:"restroom",en:"restroom",ja:"トイレ",like:"water",likeJa:"水"},
+  {k:"science",en:"science room",ja:"理科室",like:"science",likeJa:"理科"},
+  {k:"music",en:"music room",ja:"音楽室",like:"music",likeJa:"音楽"},
+  {k:"arts",en:"arts and crafts room",ja:"図工室",like:"arts and crafts",likeJa:"図工"},
+  {k:"computer",en:"computer room",ja:"コンピューター室",like:"computers",likeJa:"コンピューター"},
+  {k:"cooking",en:"cooking room",ja:"家庭科室",like:"cooking",likeJa:"料理"},
+  {k:"nurse",en:"school nurse's office",ja:"保健室",like:"the school nurse",likeJa:"保健の先生"},
+  {k:"principal",en:"school principal's office",ja:"校長室",like:"the principal",likeJa:"校長先生"},
+  {k:"teachers",en:"teachers' office",ja:"職員室",like:"my teachers",likeJa:"先生たち"},
+  {k:"library",en:"library",ja:"図書室",like:"books",likeJa:"本"},
+  {k:"gym",en:"gym",ja:"体育館",like:"sports",likeJa:"スポーツ"},
+  {k:"playground",en:"playground",ja:"運動場",like:"soccer",likeJa:"サッカー"}
+];
+/* extra doors when a school has more dead ends than places */
+const ODD_DOORS=[{k:"room45",en:"Room 4.5",ja:"4.5組"},{k:"mops",en:"mop closet",ja:"そうじ用具入れ"},{k:"unknown",en:"???",ja:"？？？"}];
+function isStopSpot(M,x,y,d){const o=(xx,yy)=>!M.grid[yy*M.CW+xx];return !o(x+DX[d],y+DY[d])||o(x+DX[(d+1)%4],y+DY[(d+1)%4])||o(x+DX[(d+3)%4],y+DY[(d+3)%4]);}
+const SCHOOL={
+  id:2,key:"school",name:["School","学校"],
+  build(seed,s){
+    const rng=mulberry32(hash32(seed^0x5c4001)),ri=n=>Math.floor(rng()*n);
+    const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+    const two=s.dir===1,J=two?5:6,FW=2*J+1,CW=two?FW*2+1:FW,CH=FW,nF=two?2:1;
+    const want=Math.max(3,s.steps-(s.see?1:0));
+    const upF=two&&rng()<0.6?1:0; /* two floors: most rounds go upstairs */
+    for(let tries=0;tries<200;tries++){
+      const grid=new Uint8Array(CW*CH).fill(1);
+      for(let f=0;f<nF;f++){
+        const sx=ri(J),sy=ri(J),ox=f*(FW+1);
+        const W=buildWorld(J,{start:{x:sx,y:sy,d:0},path:[[sx,sy]],forbid:[],goal:{x:2*sx+1,y:2*sy+1},goalWall:{x:2*sx+1,y:2*sy},beyond:null},rng,ri);
+        for(let y=0;y<FW;y++)for(let x=0;x<FW;x++)grid[y*CW+ox+x]=W.grid[y*FW+x];
+      }
+      const open=(x,y)=>x>=0&&y>=0&&x<CW&&y<CH&&!grid[y*CW+x];
+      const exits=(x,y)=>[0,1,2,3].filter(d=>open(x+DX[d],y+DY[d]));
+      const floorOf=x=>x>FW?1:0;
+      const ends=[[],[]];
+      for(let y=1;y<CH;y+=2)for(let x=1;x<CW;x+=2)if(open(x,y)&&exits(x,y).length===1)ends[floorOf(x)].push([x,y]);
+      if(ends[0].length<(two?6:10)||(two&&ends[1].length<6))continue;
+      shuffle(ends[0]);if(two)shuffle(ends[1]);
+      const st=ends[0].pop();let stairs=null;
+      if(two){ /* the 1F stairs are a short walk from the entrance */
+        const K2=(x,y)=>y*CW+x,dist=new Map([[K2(...st),0]]),q2=[st];
+        while(q2.length){const [x,y]=q2.shift();for(const d of exits(x,y)){const n=[x+2*DX[d],y+2*DY[d]];if(!dist.has(K2(...n))){dist.set(K2(...n),dist.get(K2(x,y))+1);q2.push(n);}}}
+        ends[0].sort((a,b)=>dist.get(K2(...a))-dist.get(K2(...b)));
+        stairs=[ends[0].splice(Math.min(ri(3),ends[0].length-1),1)[0],ends[1].pop()];}
+      const roomCells=shuffle(ends[0].concat(two?ends[1]:[]));
+      const key=(x,y)=>y*CW+x;
+      const outDir=c=>exits(c[0],c[1])[0],wallOf=c=>{const d=(outDir(c)+2)%4;return {x:c[0]+DX[d],y:c[1]+DY[d],d};};
+      /* breadth-first search over corners, stairs included */
+      const link=new Map();if(stairs){link.set(key(...stairs[0]),stairs[1]);link.set(key(...stairs[1]),stairs[0]);}
+      const prev=new Map();prev.set(key(...st),null);const q=[st];
+      while(q.length){const [x,y]=q.shift();const nb=exits(x,y).map(d=>[x+2*DX[d],y+2*DY[d]]);const L=link.get(key(x,y));if(L)nb.push(L);
+        for(const n of nb)if(!prev.has(key(...n))){prev.set(key(...n),[x,y]);q.push(n);}}
+      const M0={grid,CW};
+      const plan=cell=>{
+        const path=[];let c=cell;while(c){path.unshift(c);c=prev.get(key(c[0],c[1]));}
+        let d=outDir(st);const lines=[],states=[],route=new Set([key(...st)]),pc=[st];
+        for(let i=1;i<path.length;i++){
+          const a=path[i-1],b=path[i];
+          if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])!==2){
+            const up=floorOf(b[0])>floorOf(a[0]);d=outDir(b);
+            lines.push({t:"stairs",up});states.push({x:b[0],y:b[1],d,t:"stairs"});pc.push(null,b);route.add(key(...b));continue;}
+          const nd=b[0]>a[0]?1:b[0]<a[0]?3:b[1]>a[1]?2:0;
+          if(nd!==d){lines.push({t:"turn",side:nd===(d+3)%4?"L":"R"});d=nd;states.push({x:a[0],y:a[1],d,t:"turn"});}
+          route.add(key((a[0]+b[0])/2,(a[1]+b[1])/2));route.add(key(...b));pc.push(b);
+          if(isStopSpot(M0,b[0],b[1],d)){lines.push({t:"go"});states.push({x:b[0],y:b[1],d,t:"go"});}
+        }
+        lines.push({t:"stop"});states.push(Object.assign({},states[states.length-1],{t:"stop"}));
+        return {lines,states,route,pc};
+      };
+      const nP=Math.min(roomCells.length,PLACES.length),places=shuffle(PLACES.map((_,i)=>i)).slice(0,nP);
+      const doors=roomCells.map((c,i)=>{const w=wallOf(c);return {cell:c,wall:{x:w.x,y:w.y},place:i<nP?places[i]:-1-((i-nP)%ODD_DOORS.length),floor:floorOf(c[0])};});
+      const cand=doors.map((dr,i)=>({i,p:plan(dr.cell)})).filter(c=>doors[c.i].place>=0&&c.p.lines.length>=3&&(!two||doors[c.i].floor===upF));
+      if(!cand.length)continue;
+      cand.sort((a,b)=>Math.abs(a.p.lines.length-want)-Math.abs(b.p.lines.length-want));
+      const best=Math.abs(cand[0].p.lines.length-want);if(best>2&&tries<190)continue;
+      const close=cand.filter(c=>Math.abs(c.p.lines.length-want)<=best+1);
+      const pick=close[ri(Math.min(3,close.length))],gd=doors[pick.i],P=pick.p;
+      const art=new Map(),marks=[];
+      doors.forEach((dr,i)=>{art.set(dr.wall.x+","+dr.wall.y+","+dr.cell[0]+","+dr.cell[1],"door:"+i);marks.push({x:dr.wall.x,y:dr.wall.y,fx:dr.cell[0],fy:dr.cell[1],kind:"room",place:dr.place,goal:i===pick.i});});
+      const sw=wallOf(st);art.set(sw.x+","+sw.y+","+st[0]+","+st[1],"entrance");marks.push({x:sw.x,y:sw.y,fx:st[0],fy:st[1],kind:"entrance"});
+      if(stairs)stairs.forEach((c,f)=>{const w=wallOf(c);art.set(w.x+","+w.y+","+c[0]+","+c[1],"stairs:"+f);marks.push({x:w.x,y:w.y,fx:c[0],fy:c[1],kind:"stairs",floor:f});});
+      const h=hash32(seed^0x77e0);
+      return {mission:2,school:true,skin:s.theme===1?"schoolNight":"schoolDay",night:s.theme===1,two,FW,J,CW,CH,grid,
+        start:{x:st[0],y:st[1],d:outDir(st)},goal:{x:gd.cell[0],y:gd.cell[1]},goalWall:gd.wall,goalDoor:pick.i,target:gd.place,
+        doors,stairs:stairs&&stairs.map((c,f)=>({cell:c,to:stairs[1-f],toD:outDir(stairs[1-f])})),art,marks,
+        lines:P.lines,states:P.states,routeCells:P.route,pathCells:P.pc,moveMode:"stop",look:false,hideGoal:false,fav:!!s.see,
+        wonder:h%5<3?(h>>>4)%7:-1};
+    }
+    throw new Error("Could not build the school");
+  },
+  text(l){
+    switch(l.t){
+      case "go":return ["Go straight.","まっすぐ進む"];
+      case "turn":return l.side==="L"?["Turn left.","左に曲がる"]:["Turn right.","右に曲がる"];
+      case "stairs":return l.up?["Go upstairs.","階段を上がる"]:["Go downstairs.","階段を下りる"];
+      case "stop":return ["Stop!","止まって！"];
+    }
+  }
+};
+const placeOf=i=>i>=0?PLACES[i]:ODD_DOORS[-1-i];
+const MISSIONS=[DIRECTIONS,TRAVEL,SCHOOL];
 /* engine entry points */
 function buildRound(d){return MISSIONS[d.s.mission||0].build(d.seed,d.s);}
 function lineText(l,mission){return MISSIONS[mission||0].text(l);}
@@ -1698,6 +1884,317 @@ COUNTRIES.forEach(c=>{const S=STREET[c.id];SKINS["street:"+c.id]={key:"street",n
 const SKTEX={};
 function skinTheme(key){return SKINS[key];}
 function skinTex(key){return SKTEX[key]||(SKTEX[key]=SKINS[key].tex());}
+/* =====================================================================
+   SCHOOL LESSON (Let's Try 2 Unit 8): day school + remastered Night School.
+   Placeholder art is drawn in code. To use your own pictures later, put them in ROOM_ART
+   (key = place key, e.g. "music") and they are drawn instead of the placeholder resident.
+   ===================================================================== */
+const ROOM_ART={};
+function sunWindow(g){
+  g.fillStyle="#c9ced3";g.fillRect(4,4,56,38);const gr=g.createLinearGradient(0,6,0,40);gr.addColorStop(0,"#5aa0e6");gr.addColorStop(1,"#bfe0f7");g.fillStyle=gr;g.fillRect(6,6,52,34);
+  g.fillStyle="#fff";g.beginPath();g.ellipse(18,14,7,3,0,0,7);g.ellipse(24,13,5,3,0,0,7);g.fill();
+  g.fillStyle="#4f9a4a";g.beginPath();g.moveTo(6,40);g.lineTo(6,32);g.lineTo(20,28);g.lineTo(34,33);g.lineTo(46,27);g.lineTo(58,31);g.lineTo(58,40);g.fill();
+  g.fillStyle="#c9ced3";g.fillRect(31,6,2,34);g.fillRect(6,22,52,1);
+}
+/* a sliding classroom door with a blank sign: every door looks the same */
+function blankDoor(g,night){
+  g.fillStyle=night?"#7d848b":"#b9bec3";g.fillRect(6,4,52,60);
+  for(const x of [8,33]){g.fillStyle=night?"#a8916a":"#d9c094";g.fillRect(x,6,23,56);g.fillStyle="rgba(120,90,50,.18)";for(let y=8;y<62;y+=3)g.fillRect(x,y,23,1);
+    g.fillStyle=night?"#7d848b":"#b9bec3";g.fillRect(x+4,9,15,26);const gr=g.createLinearGradient(0,10,0,34);
+    if(night){gr.addColorStop(0,"#1a2236");gr.addColorStop(1,"#0a0f1c");}else{gr.addColorStop(0,"#d8ecf6");gr.addColorStop(1,"#9cc4dc");}
+    g.fillStyle=gr;g.fillRect(x+5,10,13,24);g.fillStyle="rgba(255,255,255,.25)";g.fillRect(x+6,11,2,10);}
+  g.fillStyle="#6c737a";g.fillRect(29,38,2,8);g.fillRect(34,38,2,8);
+  g.fillStyle="#f6f6f2";g.fillRect(10,0,18,5);g.fillStyle="#9aa1a8";g.fillRect(10,4,18,1);
+}
+function stairsWall(g,night){
+  g.fillStyle=night?"#1a1d26":"#cfd2cc";g.fillRect(0,0,64,64);
+  for(let i=0;i<7;i++){const y=60-i*8,x=6+i*3;g.fillStyle=night?(i%2?"#3a3f4c":"#2c313c"):(i%2?"#a9ada6":"#bfc3bb");g.fillRect(x,y-8,64-2*x,8);g.fillStyle=night?"#111":"#8a8f88";g.fillRect(x,y-1,64-2*x,1);}
+  g.fillStyle="#7a5a32";g.fillRect(2,14,3,50);g.fillRect(59,14,3,50);
+  g.fillStyle="#2b6fd1";g.fillRect(22,2,20,9);g.fillStyle="#fff";g.font="bold 7px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("1F ⇅ 2F",32,6.8);
+}
+function entranceWall(g,night){
+  g.fillStyle=night?"#22262e":"#dcdcd4";g.fillRect(0,0,64,64);
+  for(const x of [6,33]){g.fillStyle="#8d9399";g.fillRect(x,6,25,58);const gr=g.createLinearGradient(0,8,0,62);
+    if(night){gr.addColorStop(0,"#0b1030");gr.addColorStop(1,"#1d2850");}else{gr.addColorStop(0,"#8fd0f7");gr.addColorStop(1,"#e6f5ff");}
+    g.fillStyle=gr;g.fillRect(x+2,8,21,54);}
+  g.fillStyle="#2e8b4f";g.fillRect(16,0,32,6);g.fillStyle="#fff";g.font="bold 5px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("ENTRANCE",32,3.2);
+}
+function dayWall(g,r,w,h){schoolWall(g,r,w,h);g.fillStyle="rgba(255,248,225,.25)";g.fillRect(0,0,w,44);}
+function texSchoolDay(){
+  const W=(seed,f)=>mk(64,64,seed,(g,r,w,h)=>{dayWall(g,r,w,h);f&&f(g,r);});
+  return {
+    pillar:[W(611,sunWindow),W(612,sunWindow),W(613,bulletin),W(614,cubbies),W(615,sinks),W(616,fireBox),W(617,aedBox),W(618,clockPoster),W(619)],
+    edge:[W(621),W(622,sunWindow)],goal:W(631),
+    floor:mk(64,64,641,hallFloor),floorJ:mk(64,64,642,hallFloorJ),ceil:mk(64,64,651,schoolCeil),
+    art:{door:W(661,g=>blankDoor(g,false)),entrance:mk(64,64,662,g=>entranceWall(g,false)),stairs:mk(64,64,663,g=>stairsWall(g,false))}
+  };
+}
+function texSchoolNight(){
+  const W=(seed,f)=>mk(64,64,seed,(g,r,w,h)=>{schoolWall(g,r,w,h);f&&f(g,r);});
+  return {
+    pillar:[W(711,moonWindow),W(712,moonWindow),W(713,bulletin),W(714,cubbies),W(715,sinks),W(716,fireBox),W(717,clockPoster),W(718,portrait),W(719)],
+    edge:[W(721),Object.assign(mk(64,64,722,exitSign),{emit:[11,6,53,26]})],goal:W(731),
+    floor:mk(64,64,741,hallFloor),floorJ:mk(64,64,742,hallFloorJ),ceil:mk(64,64,751,schoolCeil),
+    art:{door:W(761,g=>blankDoor(g,true)),entrance:mk(64,64,762,g=>entranceWall(g,true)),stairs:mk(64,64,763,g=>stairsWall(g,true))},
+    shadow:shadowSprite(),ghosts:[{t:shadowSprite(),hf:0.92},{t:ghostSprite("tall"),hf:1.75},{t:ghostSprite("bones"),hf:0.95},{t:ghostSprite("janitor"),hf:0.95}]
+  };
+}
+/* Night School residents seen far down the hall (kept as soft silhouettes) */
+function ghostSprite(kind){
+  const H=kind==="tall"?128:64,c=document.createElement("canvas");c.width=32;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});
+  g.shadowColor="rgba(190,205,230,.8)";g.shadowBlur=3;
+  if(kind==="tall"){g.fillStyle="#1c1f28";g.fillRect(11,16,10,92);g.fillRect(12,108,3,20);g.fillRect(17,108,3,20);g.fillRect(7,18,4,70);g.fillRect(21,18,4,70);
+    g.fillStyle="#c9d1dc";g.beginPath();g.arc(16,9,6,0,7);g.fill();g.fillStyle="#0b0b10";g.fillRect(13,8,2,2);g.fillRect(17,8,2,2);g.fillStyle="#e8e8e8";g.fillRect(14,17,4,10);}
+  else if(kind==="bones"){g.fillStyle="#d8d6cc";g.beginPath();g.arc(16,9,7,0,7);g.fill();g.fillRect(15,16,2,26);
+    for(let y=19;y<34;y+=3)g.fillRect(10,y,12,1.5);g.fillRect(9,42,14,3);g.fillRect(10,45,2,18);g.fillRect(20,45,2,18);g.fillRect(6,18,2,20);g.fillRect(24,18,2,20);
+    g.fillStyle="#0b0b10";g.fillRect(12,7,3,3);g.fillRect(17,7,3,3);g.fillRect(13,12,6,1);}
+  else{g.fillStyle="#3a4a6a";g.fillRect(10,20,12,26);g.fillRect(10,46,4,17);g.fillRect(18,46,4,17);g.fillStyle="#c9d1dc";g.beginPath();g.arc(16,13,6,0,7);g.fill();
+    g.fillStyle="#2a2a2a";g.fillRect(9,6,14,4);g.fillStyle="#8a6a3a";g.fillRect(24,10,2,50);g.fillStyle="#d8d4c4";g.fillRect(20,58,10,5);}
+  const d=g.getImageData(0,0,32,H);return {w:32,h:H,data:new Uint32Array(d.data.buffer.slice(0))};
+}
+SKINS.schoolDay={key:"schoolday",name:["School","学校"],tex:texSchoolDay,trap:trapDungeon,trapWord:["OOPS!","おっと！"],wallH:1,fog:[236,230,214],fogEnd:13,light:1,sky:null,
+  find:["Listen to your Guide!","ガイドの英語をよく聞こう！"],help:["Guide your partner to the room!","パートナーを部屋まで案内しよう！"],
+  map:{wall:"#5b6b82",floor:"#f3eee0",dot:"#b3a98f",route:"#c0392b",start:"#2e8b4f",goal:"#e0a91f"}};
+SKINS.schoolNight={key:"school",name:["Night School","夜の学校"],tex:texSchoolNight,trap:trapSchool,trapLabel:schoolTrapLabel,trapWord:["BOO!","おばけだー！"],scary:true,spooky:true,cam:true,
+  wallH:1,fog:[2,3,8],fogEnd:5.4,light:0.55,sky:null,
+  find:["Find the lost hamster!","迷子のハムスターを見つけよう！"],help:["The hamster is hiding in a room. Guide your partner there!","ハムスターはある部屋にかくれているよ。パートナーを案内しよう！"],
+  map:{wall:"#2c3348",floor:"#e8e2cf",dot:"#a39d88",route:"#c0392b",start:"#2e8b4f",goal:"#e0a91f"}};
+
+/* ---------- room pictures: one simple drawn icon per place (map, legend, signs, room scenes) ---------- */
+function drawPlaceIcon(g,k,cx,cy,z){
+  g.save();g.translate(cx,cy);g.scale(z/32,z/32);g.lineJoin="round";g.lineCap="round";
+  const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);},C=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+  switch(k){
+    case "classroom":R("#6b4a2a",-14,-12,28,18);R("#2f6b4a",-12,-10,24,14);g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();g.moveTo(-8,-5);g.lineTo(2,-5);g.moveTo(-8,0);g.lineTo(6,0);g.stroke();R("#c79c66",-10,8,20,4);R("#6b4a2a",-9,12,2,4);R("#6b4a2a",7,12,2,4);break;
+    case "restroom":C("#2b6fd1",-7,-9,3.5);R("#2b6fd1",-10,-5,6,11);R("#2b6fd1",-10,6,2,8);R("#2b6fd1",-6,6,2,8);C("#d1352b",7,-9,3.5);g.fillStyle="#d1352b";g.beginPath();g.moveTo(7,-5);g.lineTo(12,7);g.lineTo(2,7);g.fill();R("#d1352b",4,7,2,7);R("#d1352b",8,7,2,7);R("#888",-1,-13,2,27);break;
+    case "science":g.fillStyle="#e9f3f3";g.strokeStyle="#355";g.lineWidth=2;g.beginPath();g.moveTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(12,12);g.lineTo(-12,12);g.lineTo(-4,-4);g.closePath();g.fill();g.stroke();
+      g.fillStyle="#4cc46a";g.beginPath();g.moveTo(-8,4);g.lineTo(8,4);g.lineTo(11,11);g.lineTo(-11,11);g.fill();C("#4cc46a",2,-1,1.5);C("#4cc46a",-1,-7,1.2);break;
+    case "music":g.fillStyle="#222";g.strokeStyle="#222";g.lineWidth=3;g.beginPath();g.moveTo(-5,8);g.lineTo(-5,-12);g.lineTo(11,-15);g.lineTo(11,5);g.stroke();g.beginPath();g.ellipse(-9,9,5,4,-0.4,0,7);g.ellipse(7,6,5,4,-0.4,0,7);g.fill();break;
+    case "arts":g.fillStyle="#e2c49a";g.beginPath();g.ellipse(0,0,15,11,0,0,7);g.fill();C("#fff",6,4,3);[["#d1352b",-8,-4],["#2b6fd1",-2,-7],["#f2c14e",5,-5],["#4caf50",-8,3]].forEach(([c,x,y])=>C(c,x,y,2.6));break;
+    case "computer":R("#333",-14,-12,28,19);R("#4fa3e0",-12,-10,24,15);R("#333",-3,7,6,4);R("#555",-9,11,18,3);R("#fff",-9,-7,10,1.5);R("#fff",-9,-3,14,1.5);break;
+    case "cooking":R("#5a6068",-11,-2,22,13);R("#7a828c",-13,-5,26,4);R("#333",-16,0,4,3);R("#333",12,0,4,3);R("#333",-2,-8,4,3);g.strokeStyle="#aab";g.lineWidth=1.5;g.beginPath();g.moveTo(-5,-10);g.quadraticCurveTo(-8,-14,-5,-17);g.moveTo(4,-10);g.quadraticCurveTo(1,-14,4,-17);g.stroke();break;
+    case "nurse":R("#fff",-13,-13,26,26);g.strokeStyle="#ccc";g.lineWidth=1;g.strokeRect(-13,-13,26,26);R("#d1352b",-3.5,-10,7,20);R("#d1352b",-10,-3.5,20,7);break;
+    case "principal":C("#e8c39a",0,-8,6);R("#2c3e70",-11,0,22,14);g.fillStyle="#d1352b";g.beginPath();g.moveTo(-2,0);g.lineTo(2,0);g.lineTo(3,10);g.lineTo(0,13);g.lineTo(-3,10);g.fill();R("#f2c14e",-9,-17,18,4);break;
+    case "teachers":R("#fff",-12,-12,20,24);g.strokeStyle="#bbb";g.lineWidth=1;for(let y=-7;y<10;y+=4){g.beginPath();g.moveTo(-9,y);g.lineTo(5,y);g.stroke();}
+      g.strokeStyle="#d1352b";g.lineWidth=2.5;g.beginPath();g.moveTo(-6,0);g.lineTo(-2,5);g.lineTo(6,-6);g.stroke();R("#d1352b",8,-10,3,18);break;
+    case "library":[["#d1352b",-12],["#2b6fd1",-5],["#4caf50",2],["#f2c14e",8]].forEach(([c,x],i)=>{R(c,x,-12+(i%2)*3,6,24-(i%2)*3);R("rgba(255,255,255,.5)",x+1,-6,4,1.5);});R("#6b4a2a",-14,12,28,3);break;
+    case "gym":C("#e8792e",0,0,13);g.strokeStyle="#5a2a0a";g.lineWidth=1.5;g.beginPath();g.arc(0,0,13,0,7);g.moveTo(-13,0);g.lineTo(13,0);g.moveTo(0,-13);g.lineTo(0,13);g.stroke();g.beginPath();g.arc(-15,0,10,-1,1);g.stroke();g.beginPath();g.arc(15,0,10,2.14,4.14);g.stroke();break;
+    case "playground":R("#7a5a32",-2,0,4,14);C("#4caf50",0,-6,10);C("#5fbf5f",-5,-9,5);R("#c9a24a",-15,12,30,3);break;
+    case "entrance":R("#8d9399",-12,-14,24,28);R("#9fd6f5",-10,-12,9,24);R("#9fd6f5",1,-12,9,24);g.strokeStyle="#2e8b4f";g.lineWidth=3;g.beginPath();g.moveTo(-6,0);g.lineTo(8,0);g.moveTo(3,-5);g.lineTo(8,0);g.lineTo(3,5);g.stroke();break;
+    case "stairs":g.fillStyle="#555";for(let i=0;i<4;i++)g.fillRect(-14+i*7,6-i*7,28-i*7,7);g.fillStyle="#2b6fd1";g.beginPath();g.moveTo(8,-14);g.lineTo(14,-8);g.lineTo(10,-8);g.lineTo(10,-2);g.lineTo(6,-2);g.lineTo(6,-8);g.lineTo(2,-8);g.fill();break;
+    case "mops":R("#8a6a3a",-1,-15,3,22);g.fillStyle="#d8d4c4";for(let x=-8;x<9;x+=3)g.fillRect(x,7,2,8);R("#3a7bd5",-10,4,20,4);break;
+    case "room45":R("#fff",-13,-9,26,18);g.strokeStyle="#333";g.lineWidth=1.5;g.strokeRect(-13,-9,26,18);g.fillStyle="#333";g.font="bold 11px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("4.5",0,1);break;
+    default:g.fillStyle="#555";g.font="bold 26px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("?",0,2);
+  }
+  g.restore();
+}
+/* jokes: [day wrong-door line, night wrong-door line, the resident's answer to "Why?"] */
+const ROOM_JOKE={
+  classroom:["40 desks. 0 students. 1 goldfish taking attendance.","Every chair turns to look at you.","Goldfish: \"I like... attendance.\""],
+  restroom:["Occupied. Since 2019.","Knock, knock, knock...","Hanako-san: \"I like... knocking.\""],
+  science:["Mr. Bones is doing yoga.","Mr. Bones was one door closer.","Mr. Bones: \"I like... bones.\""],
+  music:["A band of goats is playing the recorder.","The piano is playing. Nobody is there.","The goats: \"We like... the recorder. Baa.\""],
+  arts:["A painting is painting a painting.","The paintings blink. Did they blink?","The painting: \"I like... purple.\""],
+  computer:["The computer is typing back.","Every screen says: BEHIND YOU.","The computer: \"I like... Wi-Fi.\""],
+  cooking:["Today's lunch: boiled shoe.","Something is stirring the pot.","The chef: \"I like... shoe soup.\""],
+  nurse:["The nurse is putting a bandage on a mummy.","The mummy says thank you.","The mummy: \"I like... bandages.\""],
+  principal:["The principal. And 40 pictures of the principal.","All 40 pictures are watching you.","The principal: \"I like... me.\""],
+  teachers:["60 teachers. 1 cookie.","The teachers are still grading. Since 1985.","A teacher: \"I like... red pens.\""],
+  library:["A book is reading a kid.","Shhh. The books are whispering.","The book: \"I like... quiet.\""],
+  gym:["Dodgeball. With watermelons.","A basketball is bouncing by itself.","The ball: \"I like... bouncing.\""],
+  playground:["The slide is upside down today.","The swings are swinging. There's no wind.","The swing: \"I like... swinging.\""],
+  room45:["Room 4.5. It's between Room 4 and Room 5.","Room 4.5 wasn't here yesterday.",""],
+  mops:["DO NOT OPEN. (It's just mops.)","It's just mops... right?",""],
+  unknown:["Nobody knows what this room is.","Nobody knows what this room is. Nobody.",""]
+};
+const WONDERS={
+  day:[["Room 4.5","It's between Room 4 and Room 5."],["The Everywhere Principal","The principal is in every room at once."],["The Goldfish Teacher","A goldfish takes attendance."],["The Mop Closet","DO NOT OPEN. (It's just mops.)"],["The 13th Step","The stairs have 12 steps. Sometimes 13."],["The Upside-down Slide","On Mondays, the slide is upside down."],["The Singing Pots","At noon, every pot in the cooking room sings."]],
+  night:[["The Midnight Piano","The piano plays by itself."],["Mr. Bones Walks","The science room skeleton is always one door closer."],["Hanako-san of the 3rd Stall","Knock three times. (Please don't.)"],["The Watching Portraits","The portraits' eyes follow you."],["The Late Mirror","Your reflection waves... a little late."],["The Tall Teacher","He is too tall for the hallway."],["The Longer Hallway","Some nights, the hallway has one more door."]]
+};
+const wonderStore=()=>{const w=store.get("mz_wonders",{});return {day:Array.isArray(w.day)?w.day:[],night:Array.isArray(w.night)?w.night:[]};};
+function drawResident(g,k,cx,cy,night,goal){
+  /* placeholder resident: a round character holding the room's picture (Wyatt's art replaces this) */
+  const img=ROOM_ART[k];if(img&&img.complete&&img.naturalWidth){const h=110,w=h*img.naturalWidth/img.naturalHeight;g.drawImage(img,cx-w/2,cy-h/2,w,h);return;}
+  const body=night?"#cfd6e4":"#ffe2b8";
+  g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(cx,cy+46,34,7,0,0,7);g.fill();
+  g.fillStyle=body;g.beginPath();g.ellipse(cx,cy+12,30,34,0,0,7);g.fill();
+  g.fillStyle="#111";g.beginPath();g.ellipse(cx-10,cy-2,3.5,5,0,0,7);g.ellipse(cx+10,cy-2,3.5,5,0,0,7);g.fill();
+  if(night&&!goal){g.fillStyle="#111";g.fillRect(cx-6,cy+12,12,2);}else{g.strokeStyle="#111";g.lineWidth=2;g.beginPath();g.arc(cx,cy+8,6,0.2,Math.PI-0.2);g.stroke();}
+  g.fillStyle="#fff";g.beginPath();g.arc(cx+26,cy+22,16,0,7);g.fill();g.strokeStyle="#333";g.lineWidth=1.5;g.stroke();
+  drawPlaceIcon(g,k,cx+26,cy+22,24);
+}
+/* a room scene for the 320x200 canvas. mode: "wrong" | "goal" */
+function drawRoom(g,pi,night,mode,age,wonder){
+  const P=placeOf(pi),k=P.k;
+  g.save();
+  g.fillStyle=night?"#161a26":"#f4ecd8";g.fillRect(0,0,RW,RH);
+  g.fillStyle=night?"#221c14":"#c99f68";g.fillRect(0,140,RW,60);g.fillStyle=night?"rgba(0,0,0,.3)":"rgba(90,60,30,.25)";for(let x=0;x<RW;x+=24)g.fillRect(x,140,1,60);
+  g.fillStyle=night?"#2a3040":"#dfe3e6";g.fillRect(20,36,90,56);g.fillStyle=night?"#0b1030":"#9fd0f2";g.fillRect(24,40,82,48);
+  if(night){g.fillStyle="#f5f0d0";g.beginPath();g.arc(88,54,7,0,7);g.fill();g.fillStyle="#0b1030";g.beginPath();g.arc(91,52,6,0,7);g.fill();}
+  /* sign plate */
+  g.fillStyle="#f6f6f2";g.fillRect(96,6,128,JP?30:22);g.fillStyle="#1e3f8a";g.fillRect(96,JP?34:26,128,2);
+  fitText(g,P.en,160,15,120,12,UIFONT,"#222");if(JP)fitText(g,P.ja,160,28,120,10,UIFONT,"#555");
+  const by=Math.sin(age/260)*3;
+  if(mode==="goal"&&night){g.save();g.translate(196,96+by);g.scale(1.6,1.6);g.translate(-32,-32);hamster(g);g.restore();drawResident(g,k,110,98,true,true);}
+  else drawResident(g,k,170,92+by,night,mode==="goal");
+  if(night){const vg=g.createRadialGradient(160,100,40,160,100,200);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.75)");g.fillStyle=vg;g.fillRect(0,0,RW,RH);}
+  if(mode==="wrong"){
+    const J=ROOM_JOKE[k]||ROOM_JOKE.unknown;
+    g.fillStyle="rgba(12,8,20,.82)";g.fillRect(0,150,RW,50);
+    fitText(g,J[night?1:0],160,163,304,12,UIFONT,"#fff");
+    fitText(g,"Wrong room! Back to the last corner.",160,181,300,11,UIFONT,"#ffb38a");
+    if(JP)fitText(g,"ちがう部屋！さっきの角にもどるよ",160,194,300,9,UIFONT,"#d8d0e6");
+  }else if(wonder!=null&&wonder>=0){
+    const Wd=WONDERS[night?"night":"day"][wonder];
+    g.fillStyle="rgba(60,20,90,.85)";g.fillRect(0,166,RW,34);
+    fitText(g,"SCHOOL WONDER #"+(wonder+1)+": "+Wd[0],160,177,304,11,UIFONT,"#ffe48a");fitText(g,Wd[1],160,191,304,10,UIFONT,"#fff");
+  }
+  g.restore();
+}
+/* the door slides open, then the room appears */
+function drawDoorScene(g,age){
+  const D=G.door,night=G.M.night;
+  if(!D.ok&&night&&SCARY&&placeOf(D.place).k==="restroom"&&age<1300){drawHanako(g,age,1);if(age>160)bigText(g,"GET BACK...",null,null,30,"#ff2a2a");return;}
+  drawRoom(g,D.place,night,D.ok?"goal":"wrong",age,D.ok?G.M.wonder:-1);
+  const k=Math.min(1,age/450),off=EASE.inout(k)*170;
+  if(k<1){g.fillStyle=night?"#7d848b":"#b9bec3";g.fillRect(0,0,160-off,RH);g.fillRect(160+off,0,160,RH);
+    g.fillStyle=night?"#a8916a":"#d9c094";g.fillRect(6,6,148-off,RH-12);g.fillRect(166+off,6,148,RH-12);}
+}
+/* stairs: a short fade to the other floor */
+function drawStairs(g,age){
+  const a=age<350?age/350:age<700?1:Math.max(0,1-(age-700)/350);
+  g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(0,0,RW,RH);
+  if(a>0.6){const up=G.stairsT.up;bigText(g,up?"1F → 2F":"2F → 1F",up?"Going upstairs...":"Going downstairs...",up?"2階へ":"1階へ",90,"#fff");}
+}
+/* Night School: a camcorder frame (still grain, a steady REC light, no flicker) */
+let GRAIN=null;
+function drawCam(g,now){
+  if(!GRAIN){GRAIN=document.createElement("canvas");GRAIN.width=RW;GRAIN.height=RH;const gg=GRAIN.getContext("2d"),r=mulberry32(99);
+    for(let i=0;i<5200;i++){gg.fillStyle=r()<0.5?"rgba(255,255,255,.10)":"rgba(0,0,0,.22)";gg.fillRect((r()*RW)|0,(r()*RH)|0,1,1);}
+    gg.fillStyle="rgba(0,0,0,.08)";for(let y=0;y<RH;y+=3)gg.fillRect(0,y,RW,1);}
+  g.drawImage(GRAIN,0,0);
+  g.save();g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=1.5;
+  [[10,10,1,1],[310,10,-1,1],[10,190,1,-1],[310,190,-1,-1]].forEach(([x,y,sx,sy])=>{g.beginPath();g.moveTo(x,y+sy*14);g.lineTo(x,y);g.lineTo(x+sx*14,y);g.stroke();});
+  g.fillStyle="#d8262a";g.beginPath();g.arc(22,22,3.5,0,7);g.fill();
+  g.font='10px "DotGothic16",monospace';g.textAlign="left";g.textBaseline="middle";g.fillStyle="rgba(255,255,255,.8)";g.fillText("REC",30,22.5);
+  const s=G.started?Math.floor((G.won?G.elapsed:(now-G.t0)/1000)):0;
+  g.textAlign="right";g.fillText("AM 12:"+String(13+Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"),300,22.5);
+  g.textAlign="left";g.fillText(G.M.two?(G.cx>G.M.FW?"2F":"1F"):"1F",22,180);
+  g.restore();
+}
+function nightRules(){
+  return ["Rule 1: Walk. Do not run.","Rule 2: If the piano stops, don't turn around.","Rule 3: The principal does not work at night.","Rule 4: If you hear footsteps, keep moving.","Rule 5: Find the hamster. Then go home."];
+}
+/* where to send the Adventurer after a wrong door: the last corner they passed, facing away from the door */
+function backToCorner(){
+  const M=G.M,lc=G.lastCross||{x:M.start.x,y:M.start.y};
+  const door=M.doors[G.door.i].cell,open=(x,y)=>!M.grid[y*M.CW+x];
+  const dist=new Map(),q=[[door[0],door[1]]],K=(x,y)=>y*M.CW+x;dist.set(K(...door),0);
+  while(q.length){const [x,y]=q.shift();for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(open(nx,ny)&&!dist.has(K(nx,ny))){dist.set(K(nx,ny),dist.get(K(x,y))+1);q.push([nx,ny]);}}}
+  let bd=G.d,bv=-1;for(let d=0;d<4;d++){const nx=lc.x+DX[d],ny=lc.y+DY[d];if(!open(nx,ny))continue;const v=dist.has(K(nx,ny))?dist.get(K(nx,ny)):999;if(v>bv){bv=v;bd=d;}}
+  Object.assign(G,{cx:lc.x,cy:lc.y,d:bd,a:ang(bd),anim:null,queue:null,auto:false});
+}
+/* returns true when forward hit a door or the stairs */
+function schoolBump(now,nx,ny){
+  const M=G.M,id=M.art.get(nx+","+ny+","+G.cx+","+G.cy);if(!id)return false;
+  if(id.indexOf("door:")===0){
+    const i=+id.slice(5),ok=i===M.goalDoor;G.busy=true;G.auto=false;G.queue=null;G.door={t0:now,i,ok,place:M.doors[i].place};
+    if(ok){stopAmb();G.won=true;G.elapsed=G.started?(now-G.t0)/1000:0;G.winT0=now;sfx("win");}
+    else{G.oops++;sfx(M.night&&SCARY?"scare":"trap");}
+    return true;
+  }
+  if(id.indexOf("stairs:")===0){const f=+id.slice(7),S=M.stairs[f];G.busy=true;G.auto=false;G.queue=null;G.stairsT={t0:now,up:f===0,to:S};sfx("step");return true;}
+  return false;
+}
+function schoolStep(now){
+  if(G.stairsT){const t=now-G.stairsT.t0;
+    if(!G.stairsT.moved&&t>=350){const S=G.stairsT.to;G.stairsT.moved=true;Object.assign(G,{cx:S.to[0],cy:S.to[1],d:S.toD,a:ang(S.toD),anim:null});G.lastCross={x:S.to[0],y:S.to[1]};}
+    if(t>=1050){G.stairsT=null;G.busy=false;}
+    return true;}
+  if(G.door){const t=now-G.door.t0;
+    if(!G.door.ok&&t>=2800){backToCorner();G.door=null;G.busy=false;}
+    else if(G.door.ok&&t>=1700&&!G.door.fin){G.door.fin=true;openFinale();}
+    return true;}
+  return false;
+}
+/* the Adventurer stands in front of a door: show a hint */
+function drawDoorHint(g){
+  const M=G.M,id=M.art.get((G.cx+DX[G.d])+","+(G.cy+DY[G.d])+","+G.cx+","+G.cy);
+  if(!id||id==="entrance")return;
+  const st=id.indexOf("stairs")===0,en=st?"Stairs! Press ↑ to use them.":"A door! Press ↑ to open it.",ja=st?"階段だ！↑で上り下りしよう":"ドアだ！↑で開けよう";
+  const h=JP?38:24;g.save();g.fillStyle="rgba(12,8,20,.72)";g.fillRect(0,RH-h,RW,h);
+  fitText(g,en,160,RH-h+12,300,12,UIFONT,"#fff");if(JP)fitText(g,ja,160,RH-h+28,300,10,UIFONT,"#d8d0e6");g.restore();
+}
+/* idle in Night School: the hallway gets darker and footsteps come closer (they never arrive) */
+function nightIdle(now){
+  if(!(G.M.night&&isScary()&&G.started&&!G.won&&!G.busy)){G.dim=0;return;}
+  const idle=now-(G.lastAct||now);G.dim=idle>5000?Math.min(0.55,(idle-5000)/9000):0;
+  if(idle>6500&&SND&&now>(G.stepT||0)){const k=Math.min(1,(idle-6500)/9000);tone(92,0.09,"triangle",0.012+0.03*k,70);G.stepT=now+1100-600*k;}
+}
+/* ---------- the ending: "This is the ___." and the favorite place talk ---------- */
+function openFinale(){
+  const M=G.M,P=placeOf(M.target),J=ROOM_JOKE[P.k]||ROOM_JOKE.unknown;
+  const pg=$("#finPic").getContext("2d");drawRoom(pg,M.target,M.night,"goal",0,M.wonder);if(M.night)drawCam(pg,performance.now());
+  $("#finSay").textContent=`"This is the ${P.en}."`;$("#finSayJa").textContent=`「ここは${P.ja}です。」と言おう`;
+  $("#finFav").hidden=!M.fav;
+  if(M.fav){
+    $("#finLikes").innerHTML=PLACES.filter((_,i)=>i!==1).filter((_,i)=>i%2===0).map(p=>`<span class="chip">${esc(p.like)}${JP?" · "+esc(p.likeJa):""}</span>`).join("");
+    $("#finRes").textContent=J[2]?"The room says: "+J[2]:"";
+  }
+  $("#finale").hidden=false;setTimeout(()=>$("#finDone").focus(),50);
+}
+$("#finDone").onclick=()=>{$("#finale").hidden=true;
+  const M=G.M;if(M.wonder>=0&&!G.preview){const W=wonderStore(),k=M.night?"night":"day";G.newWonder=!W[k].includes(M.wonder);if(G.newWonder){W[k].push(M.wonder);store.set("mz_wonders",W);}}
+  showResult();};
+$("#rulesOk").onclick=()=>{$("#rules").hidden=true;VC.focus({preventScroll:true});};
+function showRules(){
+  if(RULES_SEEN)return;RULES_SEEN=true;
+  $("#rulesList").innerHTML=nightRules().map(r=>`<li>${esc(r)}</li>`).join("");$("#rules").hidden=false;setTimeout(()=>$("#rulesOk").focus(),50);
+}
+let RULES_SEEN=false;
+/* the result picture: Night School ends on a strange last frame */
+function drawSchoolResult(g){
+  const M=G.M;drawRoom(g,M.target,M.night,"goal",0,-1);
+  if(M.night){
+    g.save();g.globalAlpha=0.55;const T=G.TX.ghosts[1].t,c=document.createElement("canvas");c.width=T.w;c.height=T.h;
+    const id=c.getContext("2d").createImageData(T.w,T.h);new Uint32Array(id.data.buffer).set(T.data);c.getContext("2d").putImageData(id,0,0);
+    g.imageSmoothingEnabled=false;g.drawImage(c,266,-40,32,180);g.restore();
+    drawCam(g,performance.now());
+    g.fillStyle="rgba(0,0,0,.7)";g.fillRect(0,176,RW,24);fitText(g,"...wait. Who is holding the camera?",160,188,300,11,UIFONT,"#ffb3b3");
+  }
+}
+/* ---------- School Wonders: collected on this Chromebook ---------- */
+function showWonders(){
+  const W=wonderStore();
+  const col=(k,title)=>`<div class="wcol"><h4>${title}</h4><ol>${WONDERS[k].map((w,i)=>W[k].includes(i)?`<li class="got"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></li>`:`<li><b>???</b><span>Not found yet</span></li>`).join("")}</ol></div>`;
+  $("#wonList").innerHTML=col("day","School (day) "+W.day.length+"/7")+col("night","Night School "+W.night.length+"/7");
+  $("#wonders").hidden=false;$("#wonClose").focus();
+}
+$("#wonClose").onclick=()=>{$("#wonders").hidden=true;};
+$("#toWonders").onclick=showWonders;
+/* ---------- Guide screen for School: the target room, the map, and the directions ---------- */
+function renderSchoolGuide(){
+  const M=GU.M,P=placeOf(M.target),lvl=GU.s.level;
+  const goalTxt=M.night?[`The hamster is in the ${P.en}.`,`ハムスターは${P.ja}にいる！`]:[`Take your partner to the ${P.en}.`,`パートナーを${P.ja}に連れて行こう。`];
+  let h=`<div class="target"><canvas id="gTgtIc" width="64" height="64"></canvas><div><b>${esc(goalTxt[0])}</b><span class="ja">${goalTxt[1]}</span></div></div>`;
+  h+=`<div class="smap"><canvas id="gSMap"></canvas><div class="legend">${M.two?'<span>Left: 1F · Right: 2F</span>':''}<span><i style="background:${GU.TH.map.start}"></i>Start (arrow = facing)</span><span><i style="background:${GU.TH.map.goal}"></i>Goal</span></div>
+    <div class="rooms">${M.doors.map(d=>d.place).sort((a,b)=>b-a).map(pi=>{const Q=placeOf(pi);return `<span class="room${pi===M.target?" on":""}"><canvas width="28" height="28" data-place="${pi}"></canvas>${esc(Q.en)}<span class="ja">${esc(Q.ja)}</span></span>`;}).join("")}</div></div>`;
+  if(lvl<=1)h+=`<h3>Your directions <span class="ja">あなたの道案内</span></h3><p class="hint">Read one line at a time. Tap a line when your partner finishes it.<span class="ja">1行ずつ読もう。できたら行をタップ。</span></p>`+scriptHTML(M.lines,2,lvl);
+  else h+=`<p class="hint">${lvl===2?"Follow the red route. Tell your partner where to go.":"Find a way from the start to the room. Then tell your partner."}<span class="ja">${lvl===2?"赤いルートを見て道を伝えよう。":"スタートから部屋までの道を見つけて伝えよう。"}</span></p>`;
+  h+=`<div class="ask"><h3>When your partner opens the door <span class="ja">ドアが開いたら</span></h3>
+    <p>Your partner says: <b>"This is the ${esc(P.en)}."</b><span class="ja">パートナー：「ここは${P.ja}です。」</span></p>
+    ${M.fav?`<p>Your partner says: <b>"This is my favorite place."</b> You ask: <b>"Why?"</b> Your partner answers: <b>"I like ___."</b><span class="ja">「お気に入りの場所です。」→「どうして？」→「〜が好きだから。」</span></p>`:""}</div>`;
+  $("#gSchool").innerHTML=h;
+  drawPlaceIcon($("#gTgtIc").getContext("2d"),P.k,32,32,56);
+  $$("#gSchool canvas[data-place]").forEach(cv=>drawPlaceIcon(cv.getContext("2d"),placeOf(+cv.dataset.place).k,14,14,24));
+  paintSchoolMap();
+}
+function paintSchoolMap(){
+  const cv=$("#gSMap");if(!cv)return;
+  drawMapOn(cv,GU.M,GU.TH.map,{route:GU.s.level===2,goal:true,avail:Math.min(($("#gSchool").clientWidth||400)-4,640)});
+}
+$("#gSchool").addEventListener("click",e=>{const li=e.target.closest(".ln");if(li)li.classList.toggle("done");});
+
 /* the station trap: the Conductor Cat pops up and blows the whistle */
 function trapConductor(g,age,e){
   const cx=160,cy=230-120*e,tilt=Math.sin(age/120)*0.08;
@@ -1831,7 +2328,7 @@ function skyRows(TH){
 function shadePx(c,l,f,fr,fg,fb){const k=l*(1-f);return 0xff000000|((((c>>16)&255)*k+fb*f)<<16)|((((c>>8)&255)*k+fg*f)<<8)|((c&255)*k+fr*f);}
 function pickWall(S,mx,my,px,py){
   const M=S.M,TX=S.TX;
-  if(M.art&&TX.art){const id=M.art.get(mx+","+my+","+px+","+py);if(id&&TX.art[id])return TX.art[id];}
+  if(M.art&&TX.art){const id=M.art.get(mx+","+my+","+px+","+py);if(id){const t=TX.art[id]||TX.art[id.split(":")[0]];if(t)return t;}}
   if(mx===M.goalWall.x&&my===M.goalWall.y&&px===M.goal.x&&py===M.goal.y&&(!S.hideGoal||(S.cx===M.goal.x&&S.cy===M.goal.y))) return TX.goal;
   const h=hash32(Math.imul(mx,7919)^Math.imul(my,104729)^S.salt);
   if(!(mx&1)&&!(my&1)) return TX.pillar[h%TX.pillar.length];
@@ -1852,7 +2349,7 @@ function render(S,P,now,ctx){
   const px=P.x,py=P.y,a=P.a,dX=Math.cos(a),dY=Math.sin(a),plX=-dY*0.66,plY=dX*0.66;
   const fr=TH.fog[0],fg=TH.fog[1],fb=TH.fog[2];
   const fogEnd=TH.flicker?TH.fogEnd*(1+0.035*Math.sin(now/90)+0.025*Math.sin(now/37)):TH.fogEnd;
-  let LM=TH.light||1;
+  let LM=(TH.light||1)*(1-(S.dim||0));
   const fogStart=0.6,invF=1/(fogEnd-fogStart);
   const r0x=dX-plX,r0y=dY-plY,r1x=dX+plX,r1y=dY+plY;
   const fl=TX.floor.data,fj=TX.floorJ.data,ce=TX.ceil?TX.ceil.data:null,sky=S.sky;
@@ -1897,11 +2394,11 @@ function render(S,P,now,ctx){
       BUF[y*RW+x]=(emOn&&ty>=em[1]&&ty<em[3])?shadePx(td[ty*tw+tx],1,f*0.4,fr,fg,fb):shadePx(td[ty*tw+tx],l,f,fr,fg,fb);}
   }
   const sp=S.shadow;
-  if(sp&&sp.a>0.01&&TX.shadow){
+  if(sp&&sp.a>0.01&&(sp.t||TX.shadow)){
     const sx=sp.x+0.5-px,sy=sp.y+0.5-py,inv=1/(plX*dY-dX*plY),tX=inv*(dY*sx-dX*sy),tY=inv*(-plY*sx+plX*sy);
     if(tY>0.3){
-      const scx=(RW/2)*(1+tX/tY),hgt=RH/tY,fh=hgt*0.92,fw=fh*0.5,bot=HALF+hgt/2,topY=bot-fh,x0=Math.floor(scx-fw/2),x1=Math.ceil(scx+fw/2);
-      let f=(tY-fogStart)*invF;f=f<0?0:f>1?1:f;const A=sp.a*0.75*(1-f*0.45),T=TX.shadow;
+      const T0=sp.t||TX.shadow,scx=(RW/2)*(1+tX/tY),hgt=RH/tY,fh=hgt*(sp.hf||0.92),fw=fh*T0.w/T0.h,bot=HALF+hgt/2,topY=bot-fh,x0=Math.floor(scx-fw/2),x1=Math.ceil(scx+fw/2);
+      let f=(tY-fogStart)*invF;f=f<0?0:f>1?1:f;const A=sp.a*0.75*(1-f*0.45),T=T0;
       for(let x=Math.max(0,x0);x<Math.min(RW,x1);x++){if(tY>=ZB[x])continue;const tx2=(((x-(scx-fw/2))/fw)*T.w)|0;
         for(let y=Math.max(0,Math.ceil(topY));y<Math.min(RH,bot);y++){const c=T.data[((((y-topY)/fh)*T.h)|0)*T.w+tx2];const al=((c>>>24)/255)*A;if(al<0.02)continue;
           const o=y*RW+x,b0=BUF[o],k=1-al;BUF[o]=0xff000000|((((b0>>16)&255)*k+((c>>16)&255)*al)<<16)|((((b0>>8)&255)*k+((c>>8)&255)*al)<<8)|(((b0&255)*k+(c&255)*al));}}
@@ -1909,7 +2406,8 @@ function render(S,P,now,ctx){
   }
   if(S.frozen>0)freezePixels(S.frozen,S.thawR);
   ctx.putImageData(IMG,0,0);
-  if(TH.spooky){const vg=ctx.createRadialGradient(160,108,30,160,108,210);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(0.55,"rgba(0,0,0,.35)");vg.addColorStop(1,"rgba(0,0,0,.9)");ctx.fillStyle=vg;ctx.fillRect(0,0,RW,RH);}
+  if(TH.spooky&&TH.cam){const vg=ctx.createRadialGradient(160,112,20,160,112,190);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(0.45,"rgba(0,0,0,.45)");vg.addColorStop(1,"rgba(0,0,0,.95)");ctx.fillStyle=vg;ctx.fillRect(0,0,RW,RH);}
+  else if(TH.spooky){const vg=ctx.createRadialGradient(160,108,30,160,108,210);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(0.55,"rgba(0,0,0,.35)");vg.addColorStop(1,"rgba(0,0,0,.9)");ctx.fillStyle=vg;ctx.fillRect(0,0,RW,RH);}
 }
 
 /* ---------- adventurer game ---------- */
@@ -1925,7 +2423,10 @@ function openAdv(code,opts){
     frozen:0,thawR:null,thaw:null,trans:null,busy:false,final:false,parAcc:0,
     cx:M.start.x,cy:M.start.y,d:M.start.d,a:ang(M.start.d),anim:null,queue:null,trap:null,started:false,t0:0,elapsed:0,
     oops:0,won:false,winT0:0,wasOn:true,preview:!!opts.preview,lastSec:-1,hideGoal:M.hideGoal!=null?M.hideGoal:!!M.look,atGoal:false,miss:0,shadow:null,shadowCd:0,
-    solo:!!opts.solo,help:opts.help||0,li:0,showTxt:false,states:opts.solo?M.states:null});
+    solo:!!opts.solo,help:opts.help||0,li:0,showTxt:false,states:opts.solo?M.states:null,
+    door:null,stairsT:null,lastCross:null,lastAct:0,dim:0,newWonder:false});
+  $("#finale").hidden=true;$("#rules").hidden=true;
+  if(M.school&&M.night&&SCARY)showRules();
   $("#soloBar").hidden=!G.solo;$("#advNew").hidden=G.solo;$("#adv").classList.toggle("has-solo",G.solo);
   if(G.solo&&!R.travel)setTimeout(()=>{if(G.solo&&screen==="adv")soloShow(true);},500);
   document.body.dataset.th=TH.key;
@@ -1958,17 +2459,20 @@ function pose(now){
    Blocks mode: one press moves one whole block (crossing to crossing), stopping early at the goal ("a little"). */
 function act(k,now,auto){
   if(!G.started){G.started=true;G.t0=now;}
-  startAmb();
-  if(!auto){const mm=G.M.moveMode;G.auto=(k==="F"&&mm==="end")?"end":((k==="F"||k==="B")&&mm==="block")?"block":false;G.autoKey=k;}
+  startAmb();G.lastAct=now;
+  if(G.M.moveMode==="stop"&&k==="B"){G.auto=false;G.anim={type:"turn",from:G.a,to:G.a+Math.PI,nd:(G.d+2)%4,prevD:G.d,t0:now,dur:340};sfx("turn");return;}
+  if(!auto&&G.M.moveMode==="stop"){G.auto=k==="F"?"stop":false;G.autoKey=k;}
+  else if(!auto){const mm=G.M.moveMode;G.auto=(k==="F"&&mm==="end")?"end":((k==="F"||k==="B")&&mm==="block")?"block":false;G.autoKey=k;}
   if(k==="L"||k==="R"){const nd=k==="L"?(G.d+3)%4:(G.d+1)%4;G.anim={type:"turn",from:G.a,to:G.a+(k==="L"?-1:1)*Math.PI/2,nd,prevD:G.d,t0:now,dur:190};sfx("turn");return;}
   const md=k==="F"?G.d:(G.d+2)%4,nx=G.cx+DX[md],ny=G.cy+DY[md];
-  if(G.M.grid[ny*G.M.CW+nx]){G.auto=false;if(!auto){G.anim={type:"bump",dx:DX[md],dy:DY[md],t0:now,dur:200};sfx("bump");}}
+  if(G.M.grid[ny*G.M.CW+nx]){if(G.M.school&&k==="F"&&schoolBump(now,nx,ny))return;G.auto=false;if(!auto){G.anim={type:"bump",dx:DX[md],dy:DY[md],t0:now,dur:200};sfx("bump");}}
   else{const ease=auto?(G.auto==="block"?"out":"lin"):(G.auto?"in":"inout");
     G.anim={type:"move",fx:G.cx,fy:G.cy,tx:nx,ty:ny,t0:now,dur:G.auto?190:(k==="F"?240:280),ease};sfx("step");}
 }
 function arrive(px,py,now){
   const M=G.M;
   maybeShadow(now);
+  if(M.school){if((G.cx&1)&&(G.cy&1)&&[0,1,2,3].filter(d=>!M.grid[(G.cy+DY[d])*M.CW+G.cx+DX[d]]).length>1)G.lastCross={x:G.cx,y:G.cy};return;}
   if(G.cx===M.goal.x&&G.cy===M.goal.y){
     if(M.look){G.atGoal=true;G.auto=false;G.wasOn=true;return;}
     win(now);return;
@@ -1980,6 +2484,7 @@ function arrive(px,py,now){
   G.wasOn=on;
 }
 function step(now){
+  if(G.M.school&&schoolStep(now))return;
   if(G.trans){
     const t=now-G.trans.t0;
     if(!G.trans.switched&&t>=1000){G.trans.switched=true;G.parAcc+=parOf(G.M);
@@ -2010,17 +2515,21 @@ function step(now){
   }
   if(!G.anim&&!G.trap&&!G.won){
     if(G.queue){const k=G.queue;G.queue=null;G.auto=false;act(k,now);}
-    else if(G.auto){if(G.auto==="block"&&(G.cx&1)&&(G.cy&1))G.auto=false;else act(G.autoKey,now,true);}
+    else if(G.auto){if(G.auto==="block"&&(G.cx&1)&&(G.cy&1))G.auto=false;else if(G.auto==="stop"&&(G.cx&1)&&(G.cy&1)&&isStopSpot(G.M,G.cx,G.cy,G.d))G.auto=false;else act(G.autoKey,now,true);}
   }
 }
 function loop(now){
   if(!G.active||screen!=="adv")return;
-  step(now);updShadow(now);
+  step(now);updShadow(now);if(G.M.school)nightIdle(now);
   render(G,pose(now),now,vctx);
+  if(G.TH.cam&&!G.door)drawCam(vctx,now);
   if(G.trans)drawTrainArrive(vctx,now-G.trans.t0);
+  if(G.door){drawDoorScene(vctx,now-G.door.t0);if(G.TH.cam&&G.door.ok)drawCam(vctx,now);}
+  else if(G.stairsT)drawStairs(vctx,now-G.stairsT.t0);
+  else if(G.M.school&&!G.anim&&!G.won)drawDoorHint(vctx);
   if(G.trap)drawTrap(vctx,now-G.trap.t0);
   else if(G.atGoal&&!G.won&&!G.anim&&!G.thaw)drawPrompt(vctx,now);
-  if(G.won){if(G.R&&G.R.travel)drawVictory(vctx,(now-G.winT0)/1000);else drawWin(vctx,(now-G.winT0)/1000);}
+  if(G.won&&!G.M.school){if(G.R&&G.R.travel)drawVictory(vctx,(now-G.winT0)/1000);else drawWin(vctx,(now-G.winT0)/1000);}
   const secs=G.started?Math.floor(G.won?G.elapsed:(now-G.t0)/1000):0;
   if(secs!==G.lastSec){G.lastSec=secs;$("#tTime").textContent=fmtTime(secs);}
   $("#tOops").textContent=G.oops;
@@ -2050,10 +2559,11 @@ $("#soloShowTxt").onclick=()=>{G.showTxt=true;soloShow(false);VC.focus({preventS
 const SOLO=Object.assign({mission:0,theme:MIX,dir:1,help:0,len:5},store.get("dq_solo",{}));
 if(!(SOLO.mission>=0&&SOLO.mission<MISSIONS.length))SOLO.mission=0;
 if(!(SOLO.theme>=0&&SOLO.theme<=MIX))SOLO.theme=MIX;
-function syncSolo(){$("#sTheme").hidden=SOLO.mission===1;$("#sDir").hidden=SOLO.mission===1;$$("#solo .seg").forEach(seg=>{const k=seg.dataset.sk;$$("button",seg).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===SOLO[k])));});store.set("dq_solo",SOLO);}
+function syncSolo(){$("#sTheme").hidden=SOLO.mission!==0;$("#sDir").hidden=SOLO.mission!==0;$$("#solo .seg").forEach(seg=>{const k=seg.dataset.sk;$$("button",seg).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===SOLO[k])));});store.set("dq_solo",SOLO);}
 $$("#solo .seg").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SOLO[seg.dataset.sk]=+b.dataset.v;syncSolo();}));
 function startSolo(){
   const arr=new Uint32Array(2);try{crypto.getRandomValues(arr);}catch(e){arr[0]=(Math.random()*4294967296)>>>0;arr[1]=(Math.random()*4294967296)>>>0;}
+  if(SOLO.mission===2){const code=encodeCode(arr[0]&0x3FFFF,{mission:2,theme:arr[1]%2,dir:SOLO.len>=8?1:0,steps:Math.max(4,SOLO.len),see:1,traps:1,level:0});ac();openAdv(code,{solo:true,help:SOLO.help});return;}
   if(SOLO.mission===1){const code=encodeCode(arr[0]&0x3FFFF,{mission:1,theme:0,dir:1,steps:Math.max(4,SOLO.len),see:1,traps:1,level:0});ac();openAdv(code,{solo:true,help:SOLO.help});return;}
   const theme=SOLO.theme===MIX?arr[1]%THEMES.length:SOLO.theme;
   const code=encodeCode(arr[0]&0x3FFFF,{theme,dir:SOLO.dir,steps:SOLO.len,see:1,traps:1,level:0});
@@ -2117,7 +2627,8 @@ function maybeShadow(now){
   let x=G.cx,y=G.cy,n=0;const M=G.M;
   while(!M.grid[(y+DY[G.d])*M.CW+x+DX[G.d]]&&n<5){x+=DX[G.d];y+=DY[G.d];n++;}
   if(n<3||(x===M.goal.x&&y===M.goal.y))return;
-  G.shadow={x,y,a:0,t0:now,out:0};
+  const GH=G.TX.ghosts,pick=GH?GH[(Math.random()*GH.length)|0]:null;
+  G.shadow={x,y,a:0,t0:now,out:0,t:pick&&pick.t,hf:pick&&pick.hf};
 }
 function updShadow(now){
   const sp=G.shadow;if(!sp)return;
@@ -2187,15 +2698,19 @@ function showResult(){
   $("#resStars").innerHTML=STAR(stars>=1)+STAR(stars>=2)+STAR(stars>=3);
   const msg=stars===3?["Amazing teamwork!","すごいチームワーク！"]:stars===2?["Great job!","よくできました！"]:["You did it!","クリア！"];
   $("#resMsg").textContent=msg[0];$("#resMsgJa").textContent=msg[1];
+  if(G.M.school){const P=placeOf(G.M.target);$("#resMsg").textContent=G.M.night?"You found the hamster!":`You found the ${P.en}!`;$("#resMsgJa").textContent=G.M.night?"ハムスターを見つけた！":`${P.ja}に着いた！`;}
+  const WW=G.M.school&&G.M.wonder>=0?WONDERS[G.M.night?"night":"day"][G.M.wonder]:null;
+  $("#resWonder").hidden=!WW;if(WW)$("#resWonder").innerHTML=`${G.newWonder?"NEW ":""}School Wonder #${G.M.wonder+1}: <b>${esc(WW[0])}</b><span class="ja">学校の七不思議を見つけた！</span>`;
   if(G.R&&G.R.travel&&G.M.country!=null){const C=COUNTRIES[G.M.country];$("#resMsg").textContent=`You brought ${C.en} back to life!`;$("#resMsgJa").textContent=`${C.ja}に色がもどった！`;}
   $("#resTime").textContent=fmtTime(G.elapsed);$("#resOops").textContent=G.oops;$("#resScore").textContent=sc;
   const nc=nextCode(G.code);
   $("#resSwap").hidden=G.preview;
-  $("#resSwap").innerHTML=G.solo?(G.R&&G.R.travel?bi(["New trip","新しい旅"]):bi(["New maze","新しい迷路"])):bi(["Swap roles! Be the Guide","役割を交代！次はガイド"]);
+  $("#resSwap").innerHTML=G.solo?(G.R&&G.R.travel?bi(["New trip","新しい旅"]):G.M.school?bi(["New school","新しい学校"]):bi(["New maze","新しい迷路"])):bi(["Swap roles! Be the Guide","役割を交代！次はガイド"]);
   $("#resNext").innerHTML=(G.preview||G.solo)?"":`Next code: <b>${fmtCode(nc)}</b><span class="ja">次のコード（パートナーと同じか確認しよう）</span>`;
   $("#resHome").innerHTML=G.preview?bi(["Back to codes","コード一覧にもどる"]):bi(["Home","ホーム"]);
   const pic=$("#resPic");
   if(G.R&&G.R.travel){const pg=pic.getContext("2d");pg.setTransform(1,0,0,1,0,0);drawWorldMap(pg,[COUNTRIES[G.M.country].id],null,0,false);}
+  else if(G.M.school)drawSchoolResult(pic.getContext("2d"));
   else render(G,pose(performance.now()),performance.now(),pic.getContext("2d"));
   $("#result").hidden=false;
   setTimeout(()=>(G.preview?$("#resHome"):$("#resSwap")).focus(),50);
@@ -2205,7 +2720,7 @@ $("#resAgain").onclick=()=>openAdv(G.code,{preview:G.preview,solo:G.solo,help:G.
 $("#resHome").onclick=()=>G.preview?show("teacher"):show("home");
 $("#btnReset").onclick=()=>{
   if(G.won||G.busy)return;
-  Object.assign(G,{cx:G.M.start.x,cy:G.M.start.y,d:G.M.start.d,a:ang(G.M.start.d),anim:null,trap:null,queue:null,wasOn:true,auto:false,atGoal:false,miss:0});
+  Object.assign(G,{cx:G.M.start.x,cy:G.M.start.y,d:G.M.start.d,a:ang(G.M.start.d),anim:null,trap:null,queue:null,wasOn:true,auto:false,atGoal:false,miss:0,lastCross:null});
   sfx("reset");if(G.solo){G.li=0;G.showTxt=false;soloShow(true);}VC.focus({preventScroll:true});
 };
 $("#advMenu").onclick=()=>show("home");
@@ -2219,6 +2734,7 @@ const KEYMAP={ArrowUp:"F",KeyW:"F",ArrowDown:"B",KeyS:"B",ArrowLeft:"L",KeyA:"L"
 document.addEventListener("keydown",e=>{
   if(screen!=="adv"||!G.active)return;
   const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;
+  if(!$("#finale").hidden||!$("#rules").hidden)return;
   if(!$("#chooser").hidden){const n=parseInt(e.key,10);if(n>=1&&n<=CHOICES.length){e.preventDefault();const b=$$("#chList .ch")[n-1];if(b)b.click();}return;}
   if(e.code==="Space"&&G.solo){e.preventDefault();if(!e.repeat)say(lineText(G.M.lines[G.li],G.M.mission)[0]);return;}
   const k=KEYMAP[e.code];if(!k)return;
@@ -2403,6 +2919,19 @@ MISSION_UI.push({
     const C=COUNTRIES[G.M.country];return [`Find your wish in ${C.en}!`,`${C.ja}で願いをかなえよう！`];
   }
 });
+ICON.stairs='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>';
+MISSION_UI.push({
+  key:"school",
+  icon(l){if(l.t==="stop")return ICON.stop;if(l.t==="stairs")return ICON.stairs;return MISSION_UI[0].icon(l);},
+  phrases(s){const ph=[["Go straight.","まっすぐ進む",ICON.up],["Turn left.","左に曲がる",ICON.L],["Turn right.","右に曲がる",ICON.R],["Stop!","止まって！",ICON.stop]];
+    if(s.dir)ph.push(["Go upstairs. / Go downstairs.","階段を上がる／下りる",ICON.stairs]);
+    ph.push(["This is the ___.","ここは〜です",ICON.door]);if(s.see)ph.push(["This is my favorite place.","ここはお気に入りの場所です",ICON.eye],["Why?","どうして？",ICON.eye],["I like ___.","〜が好きです",ICON.eye]);
+    return ph;},
+  chips(s){return [["School: Let's Try 2 Unit 8","学校案内"],[s.steps+" steps",s.steps+"ステップ"],s.dir?["Two floors","2階建て"]:["One floor","1階だけ"]];},
+  tips(s){return {basic:false,see:false,travel:false};},
+  keyLabels(M){return {fwd:["Go straight (to the next corner)","まっすぐ（次の角まで）"],back:["Turn around","後ろを向く"]};},
+  find(G){return G.M.night?["Find the lost hamster!","迷子のハムスターを見つけよう！"]:["Listen to your Guide! All doors look the same.","ガイドの英語を聞こう！ドアは全部同じだよ"];}
+});
 if(MISSION_UI.length!==MISSIONS.length)console.warn("Each mission needs a MISSION_UI entry");
 const GU={};
 function openGuide(code,opts){
@@ -2416,10 +2945,11 @@ function openGuide(code,opts){
   const tips=UI.tips(d.s);$("#gTipBasic").hidden=!tips.basic;$("#gTipSee").hidden=!tips.see;$("#gTipTravel").hidden=!tips.travel;
   $("#gChips").innerHTML=[UI.worldName||TH.name,...UI.chips(d.s),LEVELS[d.s.level]]
     .map(p=>`<span class="chip">${p[0]}${JP?" · "+p[1]:""}</span>`).join("");
-  $("#gTravel").hidden=!R.travel;
-  if(R.travel){$("#gScriptWrap").hidden=true;$("#gMapWrap").hidden=true;renderTravelGuide();}
+  $("#gTravel").hidden=!R.travel;$("#gSchool").hidden=!R.school;$("#gTipBlock").hidden=!!R.school;
+  if(R.school){$("#gScriptWrap").hidden=true;$("#gMapWrap").hidden=true;renderSchoolGuide();}
+  else if(R.travel){$("#gScriptWrap").hidden=true;$("#gMapWrap").hidden=true;renderTravelGuide();}
   else{$("#gScriptWrap").hidden=GU.map;$("#gMapWrap").hidden=!GU.map;}
-  if(R.travel){}
+  if(R.travel||R.school){}
   else if(GU.map){
     $("#gMapHint").innerHTML=d.s.level===2?bi(["Follow the red route. Tell your partner where to go.","赤いルートを見て、パートナーに道を伝えよう。"]):bi(["Find a way from the start to the goal. Then tell your partner.","スタートからゴールまでの道を見つけて、パートナーに伝えよう。"]);
     const mc=TH.map;
@@ -2445,7 +2975,7 @@ $("#gSwap").onclick=()=>openAdv(nextCode(GU.code));
 $("#gBack").onclick=()=>show("teacher");
 $("#gMenu").onclick=()=>show("home");
 $("#gNew").onclick=()=>{codeRole="guide";openCodeEntry();};
-window.addEventListener("resize",()=>{if(screen==="guide"&&GU.R&&GU.R.travel)paintTravelMaps();else if(screen==="guide"&&GU.map)drawMap();});
+window.addEventListener("resize",()=>{if(screen==="guide"&&GU.R&&GU.R.school)paintSchoolMap();else if(screen==="guide"&&GU.R&&GU.R.travel)paintTravelMaps();else if(screen==="guide"&&GU.map)drawMap();});
 /* ---------- Guide screen for Travel: ask, choose the answer you heard, then give directions ---------- */
 function scriptHTML(lines,mission,level){
   const UI=MISSION_UI[mission];
@@ -2518,11 +3048,16 @@ function drawMapOn(cv,M,mc,o){
   const cen=c=>[c[0]*cs+cs/2,c[1]*cs+cs/2];
   if(o.route){
     g.strokeStyle=mc.route;g.lineWidth=Math.max(3,cs*0.24);g.lineCap="round";g.lineJoin="round";g.setLineDash([cs*0.4,cs*0.28]);
-    g.beginPath();M.pathCells.forEach((c,i)=>{const [x,y]=cen(c);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.setLineDash([]);
+    g.beginPath();let mv=true;M.pathCells.forEach(c=>{if(!c){mv=true;return;}const [x,y]=cen(c);if(mv)g.moveTo(x,y);else g.lineTo(x,y);mv=false;});g.stroke();g.setLineDash([]);
   }
   if(M.marks)M.marks.forEach(mk2=>{
     const [wx,wy]=cen([mk2.x,mk2.y]),[fx,fy]=cen([mk2.fx,mk2.fy]),mx=(wx*2+fx)/3,my=(wy*2+fy)/3;
-    if(mk2.kind==="flag"){const w=cs*1.5,h=cs*0.95;g.fillStyle="#fff";g.fillRect(mx-w/2-2,my-h/2-2,w+4,h+4);drawFlag(g,COUNTRIES[mk2.country].id,mx-w/2,my-h/2,w,h);}
+    if(mk2.kind==="room"||mk2.kind==="entrance"||mk2.kind==="stairs"){
+      const z=cs*1.05,k=mk2.kind==="room"?placeOf(mk2.place).k:mk2.kind;
+      g.fillStyle="#fffaf0";g.fillRect(wx-z/2,wy-z/2,z,z);
+      g.strokeStyle=mk2.goal&&o.goal?mc.goal:"#3a2a1a";g.lineWidth=mk2.goal&&o.goal?Math.max(3,cs*0.16):1.5;g.strokeRect(wx-z/2,wy-z/2,z,z);
+      drawPlaceIcon(g,k,wx,wy,z*0.9);}
+    else if(mk2.kind==="flag"){const w=cs*1.5,h=cs*0.95;g.fillStyle="#fff";g.fillRect(mx-w/2-2,my-h/2-2,w+4,h+4);drawFlag(g,COUNTRIES[mk2.country].id,mx-w/2,my-h/2,w,h);}
     else{const z=cs*0.95;g.fillStyle="#fffaf0";g.strokeStyle="#3a2a1a";g.lineWidth=2;g.fillRect(mx-z/2,my-z/2,z,z);g.strokeRect(mx-z/2,my-z/2,z,z);drawAct(g,COUNTRIES[mk2.country].id,mk2.act,mx,my,z*0.92);}
   });
   if(o.goal){
@@ -2535,6 +3070,7 @@ function drawMapOn(cv,M,mc,o){
   g.closePath();g.fill();g.strokeStyle="#1b1408";g.lineWidth=1.5;g.stroke();}
   g.strokeStyle=mc.goal;g.lineWidth=Math.max(2,cs*0.12);g.beginPath();g.arc(gc.x*cs+cs/2,gc.y*cs+cs/2,cs*0.36,0,7);g.stroke();
   }
+  if(M.school&&M.two){g.font=`bold ${Math.max(10,cs*0.6)}px ${UIFONT}`;g.textAlign="left";g.textBaseline="top";g.fillStyle="#fff";g.fillText("1F",3,2);g.fillText("2F",(M.FW+1)*cs+3,2);}
   /* start arrow */
   const [sx,sy]=cen([M.start.x,M.start.y]);
   g.save();g.translate(sx,sy);g.rotate(M.start.d*Math.PI/2);
@@ -2545,7 +3081,7 @@ function drawMapOn(cv,M,mc,o){
 
 /* ---------- teacher ---------- */
 const PRESETS={warm:{dir:0,level:0,steps:5,see:0,traps:1},std:{dir:1,level:1,steps:8,see:1,traps:1},chal:{dir:1,level:2,steps:10,see:1,traps:1},master:{dir:1,level:3,steps:12,see:1,traps:0}};
-const TS=Object.assign({mission:0,words:1,theme:0,dir:1,level:1,steps:8,see:1,traps:1,pairs:15,preset:"std"},store.get("dq_teacher",{}));
+const TS=Object.assign({mission:0,words:1,theme:0,dir:1,level:1,steps:8,see:1,traps:1,pairs:15,preset:"std",sth:0,floors:1,fav:1},store.get("dq_teacher",{}));
 if(!(TS.mission>=0&&TS.mission<MISSIONS.length))TS.mission=0;
 if(!(TS.steps>=3&&TS.steps<=16))TS.steps=8;if(!(TS.theme>=0&&TS.theme<=MIX))TS.theme=0;
 let lastCodes=[];
@@ -2555,21 +3091,25 @@ function syncTeacher(){
   $('#teacher .seg[data-k="traps"] button[data-v="1"]').disabled=free;$("#tFreeNote").hidden=!free;
   $$("#teacher .seg").forEach(seg=>{const k=seg.dataset.k;$$("button",seg).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===TS[k])));});
   $$("#presets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===TS.preset)));
-  const TR=TS.mission===1,minS=TR?3+TS.words:3+TS.see;
-  ["fPresets","fTheme","fDir","fSee"].forEach(id=>$("#"+id).hidden=TR);["fWorld","fWords"].forEach(id=>$("#"+id).hidden=!TR);
+  const TR=TS.mission===1,SC=TS.mission===2,minS=TR?3+TS.words:SC?3+TS.fav:3+TS.see;
+  ["fPresets","fTheme","fDir","fSee"].forEach(id=>$("#"+id).hidden=TR||SC);["fWorld","fWords"].forEach(id=>$("#"+id).hidden=!TR);
+  ["fSchTh","fFloors","fFav"].forEach(id=>$("#"+id).hidden=!SC);$("#fTraps").hidden=SC;
   if(TS.steps<minS)TS.steps=minS;
   $("#tSteps").min=minS;$("#tSteps").value=TS.steps;$("#tStepsOut").textContent=TS.steps;$("#tPairs").value=TS.pairs;
   $("#tSummary").innerHTML=summary();
   store.set("dq_teacher",TS);
 }
 function summary(){
+  if(TS.mission===2){const th=[["Day school","昼の学校"],["Night School","夜の学校"],["Day + Night mix","昼夜ミックス"]][TS.sth]||["School","学校"];
+    return bi([`School (Let's Try 2 Unit 8) · ${th[0]} · ${TS.floors?"two floors + stairs":"one floor"} · about ${TS.steps} steps · Guide view: ${LEVELS[TS.level][0]} · Favorite place ending ${TS.fav?"on":"off"}`,
+      `学校案内・${th[1]}・${TS.floors?"2階建て":"1階だけ"}・約${TS.steps}ステップ・ガイド：${LEVELS[TS.level][1]}・お気に入りトーク${TS.fav?"あり":"なし"}`]);}
   if(TS.mission===1)return bi([`Travel: I want to ~ · ${TS.steps} steps to the platform · Guide view: ${LEVELS[TS.level][0]} · Wish card: ${TS.words?"pictures + words":"pictures only"} · Traps ${TS.traps?"on":"off"}`,
     `旅行・ホームまで${TS.steps}ステップ・ガイド：${LEVELS[TS.level][1]}・願いカード：${TS.words?"絵＋文字":"絵だけ"}・ワナ${TS.traps?"あり":"なし"}`]);
   const th=TS.theme===MIX?["Mixed themes","ミックス"]:THEMES[TS.theme].name;
   return bi([`${th[0]} · ${TS.dir?"Blocks + a little":"Go straight only"} · ${TS.steps} steps · Guide view: ${LEVELS[TS.level][0]} · Traps ${TS.traps?"on":"off"}`,
     `${th[1]}・${TS.dir?"ブロック数＋少し":"まっすぐのみ"}・${TS.steps}ステップ・ガイド：${LEVELS[TS.level][1]}・ワナ${TS.traps?"あり":"なし"}`]);
 }
-$$("#teacher .seg").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;TS[seg.dataset.k]=+b.dataset.v;if(!["theme","mission","words"].includes(seg.dataset.k))TS.preset="";syncTeacher();}));
+$$("#teacher .seg").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;TS[seg.dataset.k]=+b.dataset.v;if(!["theme","mission","words","sth","floors","fav"].includes(seg.dataset.k))TS.preset="";syncTeacher();}));
 $("#presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;Object.assign(TS,PRESETS[b.dataset.p]);TS.preset=b.dataset.p;syncTeacher();});
 $("#tSteps").addEventListener("input",e=>{TS.steps=+e.target.value;TS.preset="";syncTeacher();});
 $("#tPairs").addEventListener("change",e=>{TS.pairs=Math.max(1,Math.min(40,(+e.target.value)||1));syncTeacher();});
@@ -2607,10 +3147,11 @@ $("#btnMake").onclick=()=>{
   for(let i=0;i<n;i++){
     let seed=arr[i]&0x3FFFF;while(used.has(seed))seed=(seed+1)&0x3FFFF;used.add(seed);
     const theme=TS.theme===MIX?arr[n+i]%THEMES.length:TS.theme;
-    if(TS.mission===1)lastCodes.push(encodeCode(seed,{mission:1,theme:0,dir:1,steps:Math.max(TS.steps,3+TS.words),see:TS.words,traps:TS.traps,level:TS.level}));
+    if(TS.mission===2)lastCodes.push(encodeCode(seed,{mission:2,theme:TS.sth===2?arr[n+i]%2:TS.sth,dir:TS.floors,steps:Math.max(TS.steps,3+TS.fav),see:TS.fav,traps:1,level:TS.level}));
+    else if(TS.mission===1)lastCodes.push(encodeCode(seed,{mission:1,theme:0,dir:1,steps:Math.max(TS.steps,3+TS.words),see:TS.words,traps:TS.traps,level:TS.level}));
     else lastCodes.push(encodeCode(seed,{theme,dir:TS.dir,steps:Math.max(TS.steps,3+TS.see),see:TS.see,traps:TS.traps,level:TS.level}));
   }
-  $("#codeList").innerHTML=`<div class="codes">${lastCodes.map((c,i)=>{const ds=decodeCode(c).s,nm=ds.mission===1?"Midnight Express":THEMES[ds.theme].name[0];return `<div class="codecard"><div class="pr"><span>Pair ${i+1}</span><span>${nm}</span></div><div class="cd">${fmtCode(c)}</div><div class="row"><button class="btn small" data-act="guide" data-c="${c}" type="button">Guide view</button><button class="btn small" data-act="play" data-c="${c}" type="button">Play</button></div></div>`;}).join("")}</div>`;
+  $("#codeList").innerHTML=`<div class="codes">${lastCodes.map((c,i)=>{const ds=decodeCode(c).s,nm=ds.mission===2?(ds.theme===1?"Night School":"School"):ds.mission===1?"Midnight Express":THEMES[ds.theme].name[0];return `<div class="codecard"><div class="pr"><span>Pair ${i+1}</span><span>${nm}</span></div><div class="cd">${fmtCode(c)}</div><div class="row"><button class="btn small" data-act="guide" data-c="${c}" type="button">Guide view</button><button class="btn small" data-act="play" data-c="${c}" type="button">Play</button></div></div>`;}).join("")}</div>`;
   $("#copyRow").hidden=false;$("#copyMsg").textContent="";$("#copyArea").hidden=true;
 };
 $("#codeList").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;if(b.dataset.act==="guide")openGuide(b.dataset.c,{preview:true});else openAdv(b.dataset.c,{preview:true});});
@@ -2633,6 +3174,11 @@ function thumbs(){
   {const NB=THEMES.findIndex(t=>t.key==="nobeoka"),TH=THEMES[NB],seed=TH.thumb,M=buildRound({seed,s:{theme:NB,dir:1,steps:8,see:1,traps:1,level:0,mission:0}});
    let best={n:-1};for(let y=1;y<M.CH;y+=2)for(let x=1;x<M.CW;x+=2)for(let d=0;d<4;d++){if(M.grid[y*M.CW+x])continue;let n=0,cx=x,cy=y;while(!M.grid[(cy+DY[d])*M.CW+cx+DX[d]]){cx+=DX[d];cy+=DY[d];n++;}if(n>best.n)best={n,x,y,d};}
    render({M,TH,TX:getTex(NB),sky:skyRows(TH),salt:seed},{x:best.x+0.5,y:best.y+0.5,a:ang(best.d)},0,$("#heroPic").getContext("2d"));}
+  {const SM=buildRound({seed:1031,s:{mission:2,theme:1,dir:0,steps:6,see:1,traps:1,level:0}});
+   let best={n:-1};for(let y=1;y<SM.CH;y+=2)for(let x=1;x<SM.CW;x+=2)for(let d=0;d<4;d++){if(SM.grid[y*SM.CW+x])continue;let n=0,cx=x,cy=y;while(!SM.grid[(cy+DY[d])*SM.CW+cx+DX[d]]){cx+=DX[d];cy+=DY[d];n++;}if(n>best.n)best={n,x,y,d};}
+   const TH=SKINS.schoolNight,TX=skinTex("schoolNight"),S={M:SM,TH,TX,sky:skyRows(TH),salt:1031,shadow:{x:best.x+DX[best.d]*Math.max(2,best.n-1),y:best.y+DY[best.d]*Math.max(2,best.n-1),a:0.8,t:TX.ghosts[1].t,hf:1.75}};
+   const pg=$("#schoolPic").getContext("2d");render(S,{x:best.x+0.5,y:best.y+0.5,a:ang(best.d)},0,pg);
+   const sv=G.M,st=G.started;G.M=SM;G.started=false;drawCam(pg,0);G.M=sv;G.started=st;}
   const R=buildRound({seed:4321,s:{mission:1,theme:0,dir:1,steps:8,see:1,traps:1,level:0}});
   /* a country street: half frozen, half back in color */
   const street=R.stages[1],K="street:"+COUNTRIES[street.country].id,ST={M:street,TH:SKINS[K],TX:skinTex(K),sky:skyRows(SKINS[K]),salt:4321,frozen:1,thawR:80};
