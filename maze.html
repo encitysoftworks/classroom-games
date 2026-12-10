@@ -1086,7 +1086,7 @@ const SCHOOL={
           const nd=b[0]>a[0]?1:b[0]<a[0]?3:b[1]>a[1]?2:0;
           if(nd!==d){lines.push({t:"turn",side:nd===(d+3)%4?"L":"R"});d=nd;states.push({x:a[0],y:a[1],d,t:"turn"});}
           route.add(key((a[0]+b[0])/2,(a[1]+b[1])/2));route.add(key(...b));pc.push(b);
-          if(isStopSpot(M0,b[0],b[1],d)){lines.push({t:"go"});states.push({x:b[0],y:b[1],d,t:"go"});}
+          lines.push({t:"go"});states.push({x:b[0],y:b[1],d,t:"go"});
         }
         lines.push({t:"stop"});states.push(Object.assign({},states[states.length-1],{t:"stop"}));
         return {lines,states,route,pc};
@@ -2108,7 +2108,7 @@ function schoolBump(now,nx,ny){
 }
 function schoolStep(now){
   if(G.stairsT){const t=now-G.stairsT.t0;
-    if(!G.stairsT.moved&&t>=350){const S=G.stairsT.to;G.stairsT.moved=true;Object.assign(G,{cx:S.to[0],cy:S.to[1],d:S.toD,a:ang(S.toD),anim:null});G.lastCross={x:S.to[0],y:S.to[1]};}
+    if(!G.stairsT.moved&&t>=350){const S=G.stairsT.to;G.stairsT.moved=true;Object.assign(G,{cx:S.to[0],cy:S.to[1],d:S.toD,a:ang(S.toD),anim:null});G.lastCross={x:S.to[0],y:S.to[1]};G.stairsHint={t:now,up:G.stairsT.up,x:S.to[0],y:S.to[1]};}
     if(t>=1050){G.stairsT=null;G.busy=false;}
     return true;}
   if(G.door){const t=now-G.door.t0;
@@ -2119,6 +2119,10 @@ function schoolStep(now){
 }
 /* the Adventurer stands in front of a door: show a hint */
 function drawDoorHint(g){
+  if(G.stairsHint&&performance.now()-G.stairsHint.t<5000&&G.cx===G.stairsHint.x&&G.cy===G.stairsHint.y){
+    const f=G.stairsHint.up?"2F":"1F",h=JP?38:24;g.save();g.fillStyle="rgba(12,8,20,.72)";g.fillRect(0,RH-h,RW,h);
+    fitText(g,`You are on ${f}. The stairs are behind you.`,160,RH-h+12,300,12,UIFONT,"#fff");if(JP)fitText(g,`${f}に着いた。階段は後ろだよ`,160,RH-h+28,300,10,UIFONT,"#d8d0e6");g.restore();return;}
+  G.stairsHint=null;
   const M=G.M,id=M.art.get((G.cx+DX[G.d])+","+(G.cy+DY[G.d])+","+G.cx+","+G.cy);
   if(!id||id==="entrance")return;
   const st=id.indexOf("stairs")===0,en=st?"Stairs! Press ↑ to use them.":"A door! Press ↑ to open it.",ja=st?"階段だ！↑で上り下りしよう":"ドアだ！↑で開けよう";
@@ -2177,7 +2181,7 @@ function renderSchoolGuide(){
   const M=GU.M,P=placeOf(M.target),lvl=GU.s.level;
   const goalTxt=M.night?[`The hamster is in the ${P.en}.`,`ハムスターは${P.ja}にいる！`]:[`Take your partner to the ${P.en}.`,`パートナーを${P.ja}に連れて行こう。`];
   let h=`<div class="target"><canvas id="gTgtIc" width="64" height="64"></canvas><div><b>${esc(goalTxt[0])}</b><span class="ja">${goalTxt[1]}</span></div></div>`;
-  h+=`<div class="smap"><canvas id="gSMap"></canvas><div class="legend">${M.two?'<span>Left: 1F · Right: 2F</span>':''}<span><i style="background:${GU.TH.map.start}"></i>Start (arrow = facing)</span><span><i style="background:${GU.TH.map.goal}"></i>Goal</span></div>
+  h+=`<div class="smap"><canvas id="gSMap"></canvas><div class="legend">${M.two?'<span>Left: 1F · Right: 2F</span>':''}<span><i style="background:${GU.TH.map.start}"></i>Start (arrow = facing)</span>${M.two?'<span><i style="background:#2b6fd1"></i>Out of the stairs (arrow = facing)</span>':''}<span><i style="background:${GU.TH.map.goal}"></i>Goal</span></div>
     <div class="rooms">${M.doors.map(d=>d.place).sort((a,b)=>b-a).map(pi=>{const Q=placeOf(pi);return `<span class="room${pi===M.target?" on":""}"><canvas width="28" height="28" data-place="${pi}"></canvas>${esc(Q.en)}<span class="ja">${esc(Q.ja)}</span></span>`;}).join("")}</div></div>`;
   if(lvl<=1)h+=`<h3>Your directions <span class="ja">あなたの道案内</span></h3><p class="hint">Read one line at a time. Tap a line when your partner finishes it.<span class="ja">1行ずつ読もう。できたら行をタップ。</span></p>`+scriptHTML(M.lines,2,lvl);
   else h+=`<p class="hint">${lvl===2?"Follow the red route. Tell your partner where to go.":"Find a way from the start to the room. Then tell your partner."}<span class="ja">${lvl===2?"赤いルートを見て道を伝えよう。":"スタートから部屋までの道を見つけて伝えよう。"}</span></p>`;
@@ -2424,7 +2428,7 @@ function openAdv(code,opts){
     cx:M.start.x,cy:M.start.y,d:M.start.d,a:ang(M.start.d),anim:null,queue:null,trap:null,started:false,t0:0,elapsed:0,
     oops:0,won:false,winT0:0,wasOn:true,preview:!!opts.preview,lastSec:-1,hideGoal:M.hideGoal!=null?M.hideGoal:!!M.look,atGoal:false,miss:0,shadow:null,shadowCd:0,
     solo:!!opts.solo,help:opts.help||0,li:0,showTxt:false,states:opts.solo?M.states:null,
-    door:null,stairsT:null,lastCross:null,lastAct:0,dim:0,newWonder:false});
+    door:null,stairsT:null,stairsHint:null,lastCross:null,lastAct:0,dim:0,newWonder:false});
   $("#finale").hidden=true;$("#rules").hidden=true;
   if(M.school&&M.night&&SCARY)showRules();
   $("#soloBar").hidden=!G.solo;$("#advNew").hidden=G.solo;$("#adv").classList.toggle("has-solo",G.solo);
@@ -2461,7 +2465,7 @@ function act(k,now,auto){
   if(!G.started){G.started=true;G.t0=now;}
   startAmb();G.lastAct=now;
   if(G.M.moveMode==="stop"&&k==="B"){G.auto=false;G.anim={type:"turn",from:G.a,to:G.a+Math.PI,nd:(G.d+2)%4,prevD:G.d,t0:now,dur:340};sfx("turn");return;}
-  if(!auto&&G.M.moveMode==="stop"){G.auto=k==="F"?"stop":false;G.autoKey=k;}
+  if(!auto&&G.M.moveMode==="stop"){G.auto=k==="F"?"block":false;G.autoKey=k;}
   else if(!auto){const mm=G.M.moveMode;G.auto=(k==="F"&&mm==="end")?"end":((k==="F"||k==="B")&&mm==="block")?"block":false;G.autoKey=k;}
   if(k==="L"||k==="R"){const nd=k==="L"?(G.d+3)%4:(G.d+1)%4;G.anim={type:"turn",from:G.a,to:G.a+(k==="L"?-1:1)*Math.PI/2,nd,prevD:G.d,t0:now,dur:190};sfx("turn");return;}
   const md=k==="F"?G.d:(G.d+2)%4,nx=G.cx+DX[md],ny=G.cy+DY[md];
@@ -2929,7 +2933,7 @@ MISSION_UI.push({
     return ph;},
   chips(s){return [["School: Let's Try 2 Unit 8","学校案内"],[s.steps+" steps",s.steps+"ステップ"],s.dir?["Two floors","2階建て"]:["One floor","1階だけ"]];},
   tips(s){return {basic:false,see:false,travel:false};},
-  keyLabels(M){return {fwd:["Go straight (to the next corner)","まっすぐ（次の角まで）"],back:["Turn around","後ろを向く"]};},
+  keyLabels(M){return {fwd:["Go straight 1 block","まっすぐ1ブロック"],back:["Turn around","後ろを向く"]};},
   find(G){return G.M.night?["Find the lost hamster!","迷子のハムスターを見つけよう！"]:["Listen to your Guide! All doors look the same.","ガイドの英語を聞こう！ドアは全部同じだよ"];}
 });
 if(MISSION_UI.length!==MISSIONS.length)console.warn("Each mission needs a MISSION_UI entry");
@@ -3070,6 +3074,8 @@ function drawMapOn(cv,M,mc,o){
   g.closePath();g.fill();g.strokeStyle="#1b1408";g.lineWidth=1.5;g.stroke();}
   g.strokeStyle=mc.goal;g.lineWidth=Math.max(2,cs*0.12);g.beginPath();g.arc(gc.x*cs+cs/2,gc.y*cs+cs/2,cs*0.36,0,7);g.stroke();
   }
+  if(M.school&&M.stairs)M.stairs.forEach(S=>{const [ax,ay]=cen(S.to);g.save();g.translate(ax,ay);g.rotate(S.toD*Math.PI/2);
+    g.fillStyle="#2b6fd1";g.beginPath();g.moveTo(0,-cs*0.46);g.lineTo(cs*0.36,cs*0.3);g.lineTo(0,cs*0.14);g.lineTo(-cs*0.36,cs*0.3);g.closePath();g.fill();g.strokeStyle="#fff";g.lineWidth=1.5;g.stroke();g.restore();});
   if(M.school&&M.two){g.font=`bold ${Math.max(10,cs*0.6)}px ${UIFONT}`;g.textAlign="left";g.textBaseline="top";g.fillStyle="#fff";g.fillText("1F",3,2);g.fillText("2F",(M.FW+1)*cs+3,2);}
   /* start arrow */
   const [sx,sy]=cen([M.start.x,M.start.y]);
