@@ -2078,7 +2078,7 @@ const ART3={
 /* Wyatt's picks (2026-12-12). [key, version letter, round] */
 const PICKS={classroom:"B",science:"A",music:"B",arts:"A",computer:"A",nurse:"A",principal:"C",library:"C",playground:"A",hamster:"B",tall:"A",bones:"C",figure:"A"};
 const PICKS2={cooking:"A",teachers:"B",janitor:"B",hanako:"B"};
-function artFor(k){if(PICKS2[k])return ART2[k]["ABC".indexOf(PICKS2[k])][1];if(ART3[k])return ART3[k][0][1];const a=ART.find(x=>x.k===k);if(PICKS[k]&&a)return a.v["ABC".indexOf(PICKS[k])][1];if(ART2[k])return ART2[k][0][1];return null;}
+function artFor(k){if(PICKS2[k])return ART2[k]["ABC".indexOf(PICKS2[k])][1];const P3={restroom:"B",gym:"C"};if(ART3[k])return ART3[k]["ABC".indexOf(P3[k]||"A")][1];const a=ART.find(x=>x.k===k);if(PICKS[k]&&a)return a.v["ABC".indexOf(PICKS[k])][1];if(ART2[k])return ART2[k][0][1];return null;}
 
 return Object.assign(artFor,{janitorChar});})();
 const janitorChar=artFor.janitorChar;
@@ -2186,7 +2186,7 @@ function drawPlaceIcon(g,k,cx,cy,z){
 /* jokes: [day wrong-door line, night wrong-door line, the resident's answer to "Why?"] */
 const ROOM_JOKE={
   classroom:["40 desks. 0 students. 1 goldfish taking attendance.","Every chair turns to look at you.","Goldfish: \"I like... attendance.\""],
-  restroom:["The toilet paper is rolling away.","Knock, knock, knock...","Hanako-san: \"I like... knocking.\""],
+  restroom:["Someone is in the middle stall. Always.","Knock, knock, knock...","Hanako-san: \"I like... knocking.\""],
   science:["Mr. Bones is doing yoga.","Mr. Bones was one door closer.","Mr. Bones: \"I like... bones.\""],
   music:["A band of goats is playing the recorder.","The piano is playing. Nobody is there.","The goats: \"We like... the recorder. Baa.\""],
   arts:["A painting is painting a painting.","The paintings blink. Did they blink?","The painting: \"I like... purple.\""],
@@ -2196,7 +2196,7 @@ const ROOM_JOKE={
   principal:["The principal. And 40 pictures of the principal.","All 40 pictures are watching you.","The principal: \"I like... me.\""],
   teachers:["The coffee mug is grading tests.","The teachers are still grading. Since 1985.","The mug: \"I like... coffee.\""],
   library:["A book is reading a kid.","Shhh. The books are whispering.","The book: \"I like... quiet.\""],
-  gym:["The whistle will not stop whistling.","A basketball is bouncing by itself.","The whistle: \"I like... loud noises.\""],
+  gym:["The balls are trying to escape the cart.","A basketball is bouncing by itself.","The balls: \"We like... rolling.\""],
   playground:["The slide is upside down today.","The swings are swinging. There's no wind.","The swing: \"I like... swinging.\""],
   room45:["Room 4.5. It's between Room 4 and Room 5.","Room 4.5 wasn't here yesterday.",""],
   mops:["DO NOT OPEN. (It's just mops.)","It's just mops... right?",""],
