@@ -2064,13 +2064,26 @@ const ART2={
   ["Hair over the stall door",g=>{const {R}=kit(g);R("#c6ced4",10,30,108,98);R("#aeb6bc",10,30,108,4,false);g.fillStyle="#111";g.beginPath();g.moveTo(44,32);g.quadraticCurveTo(44,6,64,6);g.quadraticCurveTo(84,6,84,32);g.closePath();g.fill();}],
   ["Red skirt under the door",g=>{const {R,P}=kit(g);R("#c6ced4",10,0,108,96);R("#aeb6bc",62,0,4,96,false);P("#8e1f1b",[[44,96],[84,96],[88,104],[40,104]],false);R("#f4f2ea",52,104,7,16,false);R("#f4f2ea",69,104,7,16,false);R("#d1352b",50,118,11,6,false);R("#d1352b",67,118,11,6,false);}]]
 };
+/* ---- round 3: restroom + gym again ---- */
+const ART3={
+ restroom:[
+  ["Toilet paper roll friend",g=>{const {E,R,P,face}=kit(g);P("#fff",[[30,74],[30,112],[118,120],[112,96]]);R("#fff",28,30,64,64,false);E("#fff",60,30,32,10);E("#fff",60,94,32,10,0,false);g.strokeStyle=O;g.lineWidth=2;g.beginPath();g.moveTo(28,30);g.lineTo(28,94);g.moveTo(92,30);g.lineTo(92,94);g.stroke();g.beginPath();g.ellipse(60,94,32,10,0,0,Math.PI);g.stroke();E("#ddd",60,30,10,4);face(60,62,1.2,"happy");}],
+  ["Eyes in the middle stall",g=>{const {R,C}=kit(g);[0,1,2].forEach(i=>{R("#9fb4c6",6+i*40,14,36,100);C("#d8dde2",34+i*40,64,2.5);});R("#1a1e28",48,16,10,96,false);C("#fff",53,56,3,false);C("#fff",53,66,3,false);C(O,54,56,1.4,false);C(O,54,66,1.4,false);}],
+  ["Sink with a splashy face",g=>{const {R,E,L,C,face}=kit(g);R("#cfe3ea",14,10,100,40);E("#f4f4f0",64,70,44,18);R("#f4f4f0",20,70,88,26,false);g.strokeStyle=O;g.lineWidth=2;g.beginPath();g.moveTo(20,70);g.lineTo(26,96);g.lineTo(102,96);g.lineTo(108,70);g.stroke();L(O,6,[[64,52],[64,40],[80,40]]);L("#b9c0c6",4,[[64,52],[64,40],[80,40]]);face(64,80,1,"happy");[[44,58],[86,56],[36,48],[94,46]].forEach(([x,y])=>C("#7ab8ff",x,y,3,1));}]],
+ gym:[
+  ["Whistle buddy",g=>{const {R,E,C,L,face}=kit(g);L(O,3,[[30,20],[52,58]]);L("#d1352b",2,[[30,20],[52,58]]);E("#c9ced3",70,72,32,24);R("#c9ced3",86,52,30,18);C("#888",62,68,6);face(70,80,1,"o");[[112,40],[120,50],[116,30]].forEach(([x,y])=>L("#bbb",2,[[x,y],[x+6,y-4]]));}],
+  ["Shuttlecock friend",g=>{const {P,E,L,face}=kit(g);P("#fff",[[40,20],[88,20],[78,80],[50,80]]);for(let x=46;x<86;x+=8)L("#ccc",1.5,[[x,22],[64,80]]);E("#f2d0a8",64,92,18,16);face(64,92,0.8,"happy");}],
+  ["Ball cart",g=>{const {R,C,L,face}=kit(g);[["#e8792e",40,52],["#d1352b",64,46],["#f4f4f0",88,52],["#2b6fd1",52,32],["#f2c14e",76,30]].forEach(([c,x,y])=>{C(c,x,y,13);face(x,y,0.45,"happy");});R("#9aa1a8",20,60,88,40);for(let x=28;x<104;x+=10)L("#6c737a",2,[[x,62],[x,98]]);C("#333",32,110,7);C("#333",96,110,7);}]]
+};
 /* Wyatt's picks (2026-12-12). [key, version letter, round] */
 const PICKS={classroom:"B",science:"A",music:"B",arts:"A",computer:"A",nurse:"A",principal:"C",library:"C",playground:"A",hamster:"B",tall:"A",bones:"C",figure:"A"};
-function artFor(k){const a=ART.find(x=>x.k===k);if(PICKS[k]&&a)return a.v["ABC".indexOf(PICKS[k])][1];if(ART2[k])return ART2[k][0][1];return null;}
+const PICKS2={cooking:"A",teachers:"B",janitor:"B",hanako:"B"};
+function artFor(k){if(PICKS2[k])return ART2[k]["ABC".indexOf(PICKS2[k])][1];if(ART3[k])return ART3[k][0][1];const a=ART.find(x=>x.k===k);if(PICKS[k]&&a)return a.v["ABC".indexOf(PICKS[k])][1];if(ART2[k])return ART2[k][0][1];return null;}
 
-return artFor;})();
+return Object.assign(artFor,{janitorChar});})();
+const janitorChar=artFor.janitorChar;
 const NIGHT_ART={restroom:"hanako",science:"bones"};
-function artSprite(k){const c=document.createElement("canvas");c.width=c.height=128;const f=artFor(k);if(f)f(c.getContext("2d"));const d=c.getContext("2d").getImageData(0,0,128,128);return {w:128,h:128,data:new Uint32Array(d.data.buffer.slice(0))};}
+function artSprite(k){const c=document.createElement("canvas");c.width=c.height=128;const f=k==="janitor"?(g=>janitorChar(g,58,60,1.3,"glow")):artFor(k);if(f)f(c.getContext("2d"));const d=c.getContext("2d").getImageData(0,0,128,128);return {w:128,h:128,data:new Uint32Array(d.data.buffer.slice(0))};}
 function drawArt(g,k,cx,cy,size){const f=artFor(k);if(!f)return false;g.save();g.translate(cx-size/2,cy-size/2);g.scale(size/128,size/128);f(g);g.restore();return true;}
 function sunWindow(g){
   g.fillStyle="#c9ced3";g.fillRect(4,4,56,38);const gr=g.createLinearGradient(0,6,0,40);gr.addColorStop(0,"#5aa0e6");gr.addColorStop(1,"#bfe0f7");g.fillStyle=gr;g.fillRect(6,6,52,34);
@@ -2173,7 +2186,7 @@ function drawPlaceIcon(g,k,cx,cy,z){
 /* jokes: [day wrong-door line, night wrong-door line, the resident's answer to "Why?"] */
 const ROOM_JOKE={
   classroom:["40 desks. 0 students. 1 goldfish taking attendance.","Every chair turns to look at you.","Goldfish: \"I like... attendance.\""],
-  restroom:["The toilet says hello.","Knock, knock, knock...","Hanako-san: \"I like... knocking.\""],
+  restroom:["The toilet paper is rolling away.","Knock, knock, knock...","Hanako-san: \"I like... knocking.\""],
   science:["Mr. Bones is doing yoga.","Mr. Bones was one door closer.","Mr. Bones: \"I like... bones.\""],
   music:["A band of goats is playing the recorder.","The piano is playing. Nobody is there.","The goats: \"We like... the recorder. Baa.\""],
   arts:["A painting is painting a painting.","The paintings blink. Did they blink?","The painting: \"I like... purple.\""],
@@ -2181,9 +2194,9 @@ const ROOM_JOKE={
   cooking:["Today's lunch: octopus. The octopus says no.","Something in the pot is waving.","The octopus: \"I like... hugs.\""],
   nurse:["The nurse is putting a bandage on a mummy.","The mummy says thank you.","The mummy: \"I like... bandages.\""],
   principal:["The principal. And 40 pictures of the principal.","All 40 pictures are watching you.","The principal: \"I like... me.\""],
-  teachers:["The teacher is under the tests somewhere.","The teachers are still grading. Since 1985.","A teacher: \"I like... red pens.\""],
+  teachers:["The coffee mug is grading tests.","The teachers are still grading. Since 1985.","The mug: \"I like... coffee.\""],
   library:["A book is reading a kid.","Shhh. The books are whispering.","The book: \"I like... quiet.\""],
-  gym:["The hoop is still hungry.","A basketball is bouncing by itself.","The hoop: \"I like... basketballs.\""],
+  gym:["The whistle will not stop whistling.","A basketball is bouncing by itself.","The whistle: \"I like... loud noises.\""],
   playground:["The slide is upside down today.","The swings are swinging. There's no wind.","The swing: \"I like... swinging.\""],
   room45:["Room 4.5. It's between Room 4 and Room 5.","Room 4.5 wasn't here yesterday.",""],
   mops:["DO NOT OPEN. (It's just mops.)","It's just mops... right?",""],
