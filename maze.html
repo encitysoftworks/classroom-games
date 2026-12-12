@@ -1890,6 +1890,188 @@ function skinTex(key){return SKTEX[key]||(SKTEX[key]=SKINS[key].tex());}
    (key = place key, e.g. "music") and they are drawn instead of the placeholder resident.
    ===================================================================== */
 const ROOM_ART={};
+/* drawn room + Night School art (3 versions each, Wyatt picked; see maze-school/school-art.html) */
+const artFor=(function(){
+/* School lesson art: 3 versions of every room picture and Night School character.
+   Each draw function paints on a 128x128 canvas. Shown pixelated (small canvas, scaled up). */
+const O="#2a2230";
+function kit(g){
+  const st=w=>{g.lineWidth=w||2;g.strokeStyle=O;g.lineJoin="round";g.lineCap="round";};
+  const R=(c,x,y,w,h,ol)=>{g.fillStyle=c;g.fillRect(x,y,w,h);if(ol!==false){st(ol||2);g.strokeRect(x,y,w,h);}};
+  const C=(c,x,y,r,ol)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(ol!==false){st(ol||2);g.stroke();}};
+  const E=(c,x,y,rx,ry,rot,ol)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,7);g.fill();if(ol!==false){st(ol||2);g.stroke();}};
+  const P=(c,pts,ol)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();if(ol!==false){st(ol||2);g.stroke();}};
+  const L=(c,w,pts)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.lineJoin="round";g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();};
+  const T=(t,x,y,sz,c,al)=>{g.font=`bold ${sz}px "M PLUS Rounded 1c",sans-serif`;g.fillStyle=c||O;g.textAlign=al||"center";g.textBaseline="middle";g.fillText(t,x,y);};
+  /* cute face: eyes + mouth. mood: happy | flat | o | creepy */
+  const face=(x,y,s,mood,col)=>{const k=col||O;g.fillStyle=k;
+    if(mood==="creepy"){C("#fff",x-6*s,y,3*s,false);C("#fff",x+6*s,y,3*s,false);C(k,x-6*s,y,1.2*s,false);C(k,x+6*s,y,1.2*s,false);L(k,1.5,[[x-6*s,y+8*s],[x-3*s,y+10*s],[x,y+8*s],[x+3*s,y+10*s],[x+6*s,y+8*s]]);return;}
+    E(k,x-6*s,y,1.6*s,2.2*s,0,false);E(k,x+6*s,y,1.6*s,2.2*s,0,false);
+    if(mood==="flat")L(k,1.5,[[x-3*s,y+6*s],[x+3*s,y+6*s]]);
+    else if(mood==="o")E(k,x,y+6*s,2*s,2.6*s,0,false);
+    else{g.strokeStyle=k;g.lineWidth=1.5;g.beginPath();g.arc(x,y+3*s,3.5*s,0.3,Math.PI-0.3);g.stroke();}
+    g.fillStyle="rgba(255,120,140,.45)";g.beginPath();g.ellipse(x-10*s,y+4*s,2.5*s,1.5*s,0,0,7);g.ellipse(x+10*s,y+4*s,2.5*s,1.5*s,0,0,7);g.fill();};
+  return {st,R,C,E,P,L,T,face};
+}
+/* shared pieces */
+function goldfish(g,x,y,s,flip){const {E,P,C}=kit(g);g.save();g.translate(x,y);g.scale(flip?-s:s,s);
+  P("#f28a2e",[[12,0],[24,-10],[22,0],[24,10]]);E("#f6a03a",0,0,14,10);P("#f28a2e",[[-2,-9],[6,-16],[8,-8]]);C("#fff",-7,-2,3.5,1.5);C(O,-7,-2,1.6,false);g.restore();}
+function skeleton(g,x,y,s,pose,eyes){const {C,R,L,E}=kit(g);g.save();g.translate(x,y);g.scale(s,s);const b="#efeadb";
+  const arm=pose==="yoga"?[[[-4,-14],[-14,-26],[-4,-38]],[[4,-14],[14,-26],[4,-38]]]:pose==="wave"?[[[-4,-14],[-16,-6],[-20,4]],[[4,-14],[16,-26],[22,-40]]]:[[[-4,-14],[-14,-2],[-16,10]],[[4,-14],[14,-2],[16,10]]];
+  const leg=pose==="yoga"?[[[-4,14],[-4,34],[-4,46]],[[4,14],[16,22],[4,28]]]:pose==="walk"?[[[-4,14],[-12,30],[-16,46]],[[4,14],[10,30],[16,44]]]:[[[-4,14],[-6,30],[-6,46]],[[4,14],[6,30],[6,46]]];
+  [...arm,...leg].forEach(a=>{L(O,6,a);L(b,3.5,a);});
+  L(O,6,[[0,-18],[0,14]]);L(b,3.5,[[0,-18],[0,14]]);
+  for(let i=0;i<4;i++){L(O,5,[[-9,-12+i*5],[9,-12+i*5]]);L(b,2.5,[[-9,-12+i*5],[9,-12+i*5]]);}
+  E(b,0,14,10,4);C(b,0,-30,12);
+  if(eyes==="glow"){C("#ff3a3a",-5,-31,3,false);C("#ff3a3a",5,-31,3,false);}else{C(O,-5,-31,3.2,false);C(O,5,-31,3.2,false);}
+  R(O,-1,-26,2,3,false);L(O,1.2,[[-6,-22],[6,-22]]);for(let x=-5;x<=5;x+=2.5)L(O,1,[[x,-24],[x,-20]]);g.restore();}
+function goat(g,x,y,s,extra){const {E,C,P,L,R}=kit(g);g.save();g.translate(x,y);g.scale(s,s);
+  E("#f4f1ea",0,10,16,12);[-10,-3,4,11].forEach(lx=>R("#cfc8ba",lx-2,18,4,10));
+  P("#cfc0a0",[[-6,-22],[-14,-34],[-8,-20]]);P("#cfc0a0",[[6,-22],[14,-34],[8,-20]]);
+  E("#f4f1ea",0,-12,10,12);E("#f4f1ea",-12,-14,5,2.5,-0.4);E("#f4f1ea",12,-14,5,2.5,0.4);
+  C(O,-4,-14,1.6,false);C(O,4,-14,1.6,false);E("#e8b0b8",0,-4,4,2.5,0,1.5);P("#f4f1ea",[[-3,0],[3,0],[0,8]],1.5);
+  if(extra==="recorder"){L(O,6,[[2,-2],[18,16]]);L("#b9874d",4,[[2,-2],[18,16]]);[0,1,2].forEach(i=>C(O,8+i*3,4+i*3,0.8,false));}
+  if(extra==="headphones"){g.strokeStyle=O;g.lineWidth=3;g.beginPath();g.arc(0,-14,12,Math.PI,0);g.stroke();E("#d1352b",-12,-12,3,5);E("#d1352b",12,-12,3,5);}
+  g.restore();}
+function easel(g,x,y,s){const {R,L}=kit(g);g.save();g.translate(x,y);g.scale(s,s);L(O,4,[[-14,30],[0,-30],[14,30]]);L("#b9874d",2.5,[[-14,30],[0,-30],[14,30]]);R("#fff",-18,-24,36,30);g.restore();}
+function mummy(g,x,y,s,mood){const {E,R,L}=kit(g);g.save();g.translate(x,y);g.scale(s,s);
+  R("#ece4cc",-14,-10,28,44);E("#ece4cc",0,-22,14,15);for(let i=-30;i<34;i+=6)L("rgba(120,100,70,.55)",1.2,[[-14,i],[14,i+3]]);
+  R(O,-10,-26,20,6,false);E("#fff",-5,-23,3,2.5,0,false);E("#fff",5,-23,3,2.5,0,false);if(mood==="sad"){E("#7ab8ff",-9,-17,1.5,2.5,0,false);}
+  L("#ece4cc",5,[[-14,-4],[-24,8]]);L("#ece4cc",5,[[14,-4],[26,-12]]);L("#ece4cc",3,[[22,-8],[34,-26],[30,-30]]);g.restore();}
+function bookChar(g,x,y,s,col,mood){const {P,R,face}=kit(g);g.save();g.translate(x,y);g.scale(s,s);
+  P(col,[[-22,-18],[0,-12],[22,-18],[22,18],[0,24],[-22,18]]);P("#fffaf0",[[-18,-14],[-2,-9],[-2,18],[-18,14]],1.5);P("#fffaf0",[[18,-14],[2,-9],[2,18],[18,14]],1.5);
+  face(0,2,1,mood||"happy");g.restore();}
+function hamsterChar(g,x,y,s,pose){const {E,C,P,L}=kit(g);g.save();g.translate(x,y);g.scale(s,s);
+  E("#e8a860",0,6,24,20);E("#fff4e0",0,12,16,12,0,false);C("#e8a860",-16,-12,6);C("#e8a860",16,-12,6);C("#f2a0a8",-16,-12,3,false);C("#f2a0a8",16,-12,3,false);
+  if(pose==="scared"){C("#fff",-8,0,4.5,1.5);C("#fff",8,0,4.5,1.5);C(O,-8,0,1.6,false);C(O,8,0,1.6,false);E(O,0,10,2.5,3.5,0,false);}
+  else{E(O,-8,0,2.2,3,0,false);E(O,8,0,2.2,3,0,false);E("#f27a8a",0,6,2,1.5,0,false);L(O,1.2,[[-3,10],[0,12],[3,10]]);}
+  E("#f2a0a8",-14,24,5,3);E("#f2a0a8",14,24,5,3);
+  if(pose==="seed"){E("#3a2a1a",0,18,5,7);L("#fff",1,[[0,13],[0,23]]);E("#f2a0a8",-6,18,3,2);E("#f2a0a8",6,18,3,2);}
+  g.restore();}
+/* every asset: key, name, and 3 versions [title, draw] */
+const ART=[
+ {k:"classroom",name:"Classroom",group:"Day school",v:[
+  ["Goldfish teacher with glasses",g=>{const {E,C,L,R}=kit(g);R("#2f6b4a",14,14,100,44);L("#fff",2,[[24,28],[60,28]]);L("#fff",2,[[24,40],[80,40]]);
+    E("rgba(170,220,245,.85)",64,90,30,26);goldfish(g,64,92,1.1);C("none",0,0,0,false);L(O,2,[[52,88],[58,88]]);g.strokeStyle=O;g.lineWidth=1.5;g.beginPath();g.arc(53,90,4,0,7);g.arc(63,90,4,0,7);g.stroke();R("#c79c66",30,114,68,6);}],
+  ["Goldfish with a pointer",g=>{const {E,L,R,T}=kit(g);R("#2f6b4a",10,10,108,50);T("ABC",40,34,16,"#fff");E("rgba(170,220,245,.85)",78,92,26,24);goldfish(g,78,94,1,true);L(O,4,[[60,88],[30,44]]);L("#c79c66",2,[[60,88],[30,44]]);}],
+  ["Goldfish taking attendance",g=>{const {E,R,L}=kit(g);E("rgba(170,220,245,.85)",54,74,30,28);goldfish(g,54,76,1.2);R("#fff",84,52,30,40);R("#b9874d",92,48,14,6);for(let i=0;i<5;i++){L("#999",1.5,[[88,62+i*6],[104,62+i*6]]);L("#d1352b",2,[[106,60+i*6],[108,63+i*6],[112,58+i*6]]);}R("#c79c66",14,104,100,8);}]]},
+ {k:"restroom",name:"Restroom",group:"Day school",v:[
+  ["OCCUPIED sign",g=>{const {R,C,T}=kit(g);R("#9fb4c6",30,10,68,112);R("#d1352b",42,40,44,16);T("OCCUPIED",64,48,8,"#fff");C("#d8dde2",88,74,4);}],
+  ["Occupied since 2019",g=>{const {R,C,T}=kit(g);R("#9fb4c6",30,10,68,112);R("#fff",40,28,48,40);R("#d1352b",40,28,48,10);T("SINCE",64,46,9);T("2019",64,58,12);C("#d8dde2",88,80,4);}],
+  ["Very long toilet paper",g=>{const {R,E,P}=kit(g);E("#fff",64,24,18,12);R("#fff",46,24,36,16,false);E("#ddd",64,24,6,4);P("#fff",[[46,40],[82,40],[92,124],[36,124]]);P("#f3f3f3",[[52,70],[86,70],[90,100],[48,100]],1);}]]},
+ {k:"science",name:"Science room",group:"Day school",v:[
+  ["Mr. Bones doing yoga",g=>{const {R}=kit(g);R("#7fc4a8",24,112,80,8);skeleton(g,64,64,1,"yoga");}],
+  ["Mr. Bones with a beaker",g=>{const {P,E}=kit(g);skeleton(g,56,66,1,"stand");P("#e9f3f3",[[80,64],[88,64],[88,74],[98,96],[70,96],[80,74]]);P("#4cc46a",[[76,84],[92,84],[98,96],[70,96]]);E("#4cc46a",90,56,3,3);}],
+  ["Mr. Bones waving",g=>{skeleton(g,64,66,1,"wave");}]]},
+ {k:"music",name:"Music room",group:"Day school",v:[
+  ["Goat playing the recorder",g=>{goat(g,60,74,1.4,"recorder");}],
+  ["Goat band",g=>{goat(g,30,84,0.8,"recorder");goat(g,64,70,0.9,"recorder");goat(g,98,84,0.8,"recorder");}],
+  ["Goat with headphones",g=>{const {L,E}=kit(g);goat(g,64,74,1.4,"headphones");L(O,3,[[100,20],[100,44]]);E(O,96,46,5,4,-0.4,false);}]]},
+ {k:"arts",name:"Arts and crafts room",group:"Day school",v:[
+  ["A painting painting a painting",g=>{const {R,L,face}=kit(g);R("#b9874d",10,20,52,66);R("#fff",16,26,40,54);face(36,46,1,"happy");L(O,5,[[56,64],[76,58]]);L("#efeadb",3,[[56,64],[76,58]]);easel(g,96,72,1);L("#d1352b",3,[[88,54],[104,62]]);L("#2b6fd1",3,[[88,62],[100,58]]);}],
+  ["Palette with a face",g=>{const {E,C,face}=kit(g);E("#e2c49a",64,68,46,36);C("#fff",84,82,8);face(54,62,1.3,"happy");[["#d1352b",28,52],["#2b6fd1",44,38],["#f2c14e",68,36],["#4caf50",92,48]].forEach(([c,x,y])=>C(c,x,y,7));}],
+  ["Clay head with a beret",g=>{const {E,R,face}=kit(g);R("#c79c66",34,104,60,14);E("#b56d4a",64,70,28,34);E("#3a3a6a",60,38,28,10,-0.2);face(64,70,1.2,"o","#5a2e1a");}]]},
+ {k:"computer",name:"Computer room",group:"Day school",v:[
+  ["Computer typing by itself",g=>{const {R,L,face}=kit(g);R("#555",22,18,84,62);R("#4fa3e0",28,24,72,50);face(64,44,1.3,"happy","#fff");R("#666",30,92,68,16);L(O,5,[[34,74],[44,96]]);L("#4fa3e0",3,[[34,74],[44,96]]);L(O,5,[[94,74],[84,96]]);L("#4fa3e0",3,[[94,74],[84,96]]);}],
+  ["Computer saying hi",g=>{const {R,P,T,face}=kit(g);R("#555",16,40,72,56);R("#4fa3e0",22,46,60,44);face(52,62,1.1,"happy","#fff");R("#555",44,96,16,10);P("#fff",[[70,8],[122,8],[122,34],[92,34],[84,42],[84,34],[70,34]]);T("hi :)",96,21,12);}],
+  ["The mouse runs away",g=>{const {E,C,L,face}=kit(g);E("#ddd",60,74,22,28);L(O,2,[[60,48],[60,64]]);face(60,78,0.9,"o");L(O,2,[[60,46],[70,20],[100,14],[118,26]]);[[46,102],[74,102]].forEach(([x,y])=>L(O,3,[[x,y-4],[x+(x<60?-6:6),y+10]]));}]]},
+ {k:"cooking",name:"Cooking room",group:"Day school",v:[
+  ["A shoe in a pot",g=>{const {R,P,E,L}=kit(g);P("#d1352b",[[34,40],[60,40],[60,54],[86,62],[86,72],[34,72]]);R("#fff",34,68,52,6);R("#6c737a",22,64,84,46);E("#7a828c",64,64,44,8);L("#aab",2,[[48,34],[44,24],[48,14]]);L("#aab",2,[[80,34],[76,24],[80,14]]);}],
+  ["Steam shaped like a boot",g=>{const {R,E,P}=kit(g);R("#6c737a",22,72,84,40);E("#7a828c",64,72,44,8);P("rgba(220,225,235,.9)",[[50,60],[62,60],[62,30],[86,38],[88,60],[96,60]],1);P("rgba(220,225,235,.9)",[[46,66],[50,10],[64,10],[64,40],[90,48],[92,66]],1);}],
+  ["Sneaker in a frying pan",g=>{const {E,L,P,R}=kit(g);L(O,8,[[100,90],[124,80]]);L("#555",5,[[100,90],[124,80]]);E("#444",60,92,46,16);E("#666",60,88,40,12,0,false);P("#fff",[[32,82],[54,72],[58,64],[76,64],[88,80],[88,86],[32,86]]);R("#2b6fd1",56,70,20,6,1.5);P("#fff",[[48,40],[80,40],[78,56],[50,56]]);E("#fff",56,40,9,8);E("#fff",72,40,9,8);}]]},
+ {k:"nurse",name:"School nurse's office",group:"Day school",v:[
+  ["Bandaging a mummy",g=>{const {R}=kit(g);R("#fff",8,96,112,20);mummy(g,64,64,1.2);}],
+  ["Mummy with a giant bandage",g=>{const {R,L}=kit(g);mummy(g,52,66,1.2,"sad");R("#f2c4a0",76,24,40,18);R("#e0a880",88,26,16,14,1);[[92,30],[100,30],[92,36],[100,36]].forEach(([x,y])=>L(O,1.5,[[x,y],[x+1,y]]));}],
+  ["Bandage friend",g=>{const {R,face}=kit(g);g.save();g.translate(64,64);g.rotate(-0.4);R("#f2c4a0",-50,-18,100,36);R("#e0a880",-16,-16,32,32,1.5);g.restore();face(64,62,1.2,"happy");}]]},
+ {k:"principal",name:"Principal's office",group:"Day school",v:[
+  ["The principal and portraits",g=>{const {R,C,E,face}=kit(g);[[10,10],[44,8],[86,12]].forEach(([x,y])=>{R("#b9874d",x,y,30,36);R("#f6e7c8",x+4,y+4,22,28);C("#e8c39a",x+15,y+16,6,1.5);R("#2c3e70",x+8,y+24,14,8,1.5);});
+    C("#e8c39a",64,80,16);R("#2c3e70",42,96,44,28);face(64,80,1,"happy");E(O,64,72,10,4,0,false);}],
+  ["Principal with a big mustache",g=>{const {C,R,P,E,face}=kit(g);R("#2c3e70",30,86,68,40);P("#d1352b",[[60,86],[68,86],[70,110],[64,116],[58,110]]);C("#e8c39a",64,58,28);face(64,52,1.3,"happy");E("#555",54,70,12,5,0.2);E("#555",74,70,12,5,-0.2);E("#666",64,32,22,7);}],
+  ["A wall of principals",g=>{const {R,C}=kit(g);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const px=6+x*30,py=6+y*30;R("#b9874d",px,py,26,26,1.5);R("#f6e7c8",px+3,py+3,20,20,false);C("#e8c39a",px+13,py+11,5,1.2);R("#2c3e70",px+7,py+17,12,6,false);}}]]},
+ {k:"teachers",name:"Teachers' office",group:"Day school",v:[
+  ["Many teachers, 1 cookie",g=>{const {C,R,face}=kit(g);[[30,70],[64,62],[98,70],[46,96],[82,96]].forEach(([x,y],i)=>{C(["#e8c39a","#f2d0a8","#d9a878"][i%3],x,y,14);face(x,y,0.6,"o");});R("#c79c66",20,110,88,10);C("#c8874a",64,104,8);C(O,62,102,1,false);C(O,66,106,1,false);}],
+  ["A cookie with a crown",g=>{const {C,P,face}=kit(g);C("#c8874a",64,74,34);[[44,64],[80,90],[86,62],[48,94]].forEach(([x,y])=>C("#5a2e1a",x,y,3,false));face(64,74,1.3,"happy");P("#f2c14e",[[40,40],[48,20],[56,34],[64,14],[72,34],[80,20],[88,40]]);}],
+  ["Red pen buddy",g=>{const {R,P,L,face}=kit(g);g.save();g.translate(64,64);g.rotate(0.5);R("#d1352b",-12,-46,24,76);R("#8e1f1b",-12,-50,24,12);P("#f2d0a8",[[-12,30],[12,30],[0,52]]);g.restore();face(60,56,1,"happy","#fff");L("#d1352b",3,[[14,112],[30,104],[46,112]]);}]]},
+ {k:"library",name:"Library",group:"Day school",v:[
+  ["A book reading a kid",g=>{const {C,R,face}=kit(g);bookChar(g,64,48,1.3,"#2b6fd1","happy");R("#e8c39a",52,92,24,24);C("#e8c39a",64,86,10);face(64,86,0.5,"o");}],
+  ["Flying book",g=>{const {P,face}=kit(g);P("#d1352b",[[8,54],[64,70],[120,54],[110,40],[64,56],[18,40]]);P("#fffaf0",[[20,46],[62,58],[62,78],[16,64]],1.5);P("#fffaf0",[[108,46],[66,58],[66,78],[112,64]],1.5);face(64,92,1,"happy");}],
+  ["Books with eyes",g=>{const {R,C}=kit(g);[["#d1352b",20],["#2b6fd1",44],["#4caf50",68],["#f2c14e",92]].forEach(([c,x],i)=>{R(c,x,20+(i%2)*10,20,96-(i%2)*10);C("#fff",x+10,50+(i%2)*6,5,1.5);C(O,x+10+(i%2?1:-1),50+(i%2)*6,2,false);});R("#6b4a2a",12,116,104,6);}]]},
+ {k:"gym",name:"Gym",group:"Day school",v:[
+  ["Watermelon dodgeball",g=>{const {C,E,L,face}=kit(g);C("#3e8a3a",64,64,40);for(let i=-3;i<=3;i++)L("#2a5a26",3,[[64+i*10,26],[64+i*12,64],[64+i*10,102]]);face(64,62,1.4,"o","#fff");E("rgba(0,0,0,.15)",64,118,30,5,0,false);}],
+  ["Bouncing basketball",g=>{const {C,L,E,face}=kit(g);C("#e8792e",64,50,32);L(O,2,[[32,50],[96,50]]);L(O,2,[[64,18],[64,82]]);face(64,50,1.2,"happy");E("rgba(0,0,0,.2)",64,116,22,4,0,false);[0,1,2].forEach(i=>L("#aaa",2,[[44+i*20,96],[44+i*20,104]]));}],
+  ["Vaulting box with legs",g=>{const {R,P,L,face}=kit(g);[0,1,2].forEach(i=>R(i?"#c79c66":"#fff",28-i*4,40+i*18,72+i*8,18));face(64,48,0.9,"happy");L(O,4,[[36,94],[30,120]]);L(O,4,[[92,94],[98,120]]);}]]},
+ {k:"playground",name:"Playground",group:"Day school",v:[
+  ["Upside-down slide",g=>{const {R,P}=kit(g);g.save();g.translate(64,64);g.rotate(Math.PI);g.translate(-64,-64);R("#2b6fd1",86,30,8,86);R("#2b6fd1",104,30,8,86);for(let y=40;y<110;y+=14)R("#2b6fd1",86,y,26,4);P("#f2c14e",[[86,34],[20,108],[34,114],[94,46]]);g.restore();}],
+  ["The swing with nobody",g=>{const {R,L}=kit(g);L(O,4,[[14,120],[24,14],[104,14],[114,120]]);L("#d1352b",3,[[24,14],[104,14]]);L(O,2,[[50,14],[66,80]]);L(O,2,[[78,14],[94,80]]);R("#b9874d",60,78,40,7);}],
+  ["Tree with a face",g=>{const {R,C,face}=kit(g);R("#7a5a32",54,70,20,52);C("#4caf50",64,48,40);C("#5fbf5f",44,36,18,false);face(64,52,1.4,"happy");}]]},
+ {k:"hamster",name:"Hamster",group:"Night School",v:[
+  ["Chubby hamster",g=>hamsterChar(g,64,68,1.6,"plain")],
+  ["Hamster with a seed",g=>hamsterChar(g,64,68,1.6,"seed")],
+  ["Scared hamster",g=>{const {L}=kit(g);hamsterChar(g,64,72,1.5,"scared");L("#7ab8ff",2,[[28,30],[24,40]]);L("#7ab8ff",2,[[100,30],[104,40]]);}]]},
+ {k:"janitor",name:"Janitor",group:"Night School",v:[
+  ["Janitor with a mop",g=>{const {R,C,L,face}=kit(g);R("#3a4a6a",44,54,32,44);R("#3a4a6a",44,96,12,26);R("#3a4a6a",64,96,12,26);C("#c9d1dc",60,38,16);R("#2a2a2a",42,22,36,8);face(60,40,0.8,"flat");L(O,5,[[96,16],[96,108]]);L("#8a6a3a",3,[[96,16],[96,108]]);for(let x=86;x<108;x+=4)L("#d8d4c4",3,[[x,108],[x,122]]);}],
+  ["Mopping the same spot",g=>{const {R,C,E,L,face}=kit(g);E("rgba(120,170,220,.4)",64,112,46,10,0,1);g.save();g.translate(50,0);g.rotate(0.15);R("#3a4a6a",-14,48,28,46);C("#c9d1dc",0,34,14);face(0,36,0.7,"flat");g.restore();L(O,4,[[70,52],[92,108]]);L("#8a6a3a",2.5,[[70,52],[92,108]]);}],
+  ["Only the mop is there",g=>{const {L,E,C}=kit(g);L(O,5,[[64,8],[64,96]]);L("#8a6a3a",3,[[64,8],[64,96]]);for(let x=48;x<82;x+=4)L("#d8d4c4",4,[[x,96],[x+(x-64)*0.3,124]]);C("#fff",56,108,3,false);C("#fff",72,108,3,false);C(O,56,108,1.3,false);C(O,72,108,1.3,false);E("rgba(120,170,220,.4)",64,122,40,5,0,false);}]]},
+ {k:"tall",name:"Too-tall teacher",group:"Night School",v:[
+  ["Too tall for the frame",g=>{const {R,L}=kit(g);R("#1c1f28",50,0,28,110);R("#1c1f28",50,108,11,20);R("#1c1f28",67,108,11,20);L(O,6,[[50,4],[38,92]]);L("#1c1f28",4,[[50,4],[38,92]]);L(O,6,[[78,4],[90,92]]);L("#1c1f28",4,[[78,4],[90,92]]);R("#eee",60,0,8,30,false);}],
+  ["Very long arms",g=>{const {R,C,L}=kit(g);R("#1c1f28",54,22,20,86);C("#c9d1dc",64,14,10);C(O,60,13,1.4,false);C(O,68,13,1.4,false);[[54,26,20,126],[74,26,108,126]].forEach(([a,b,c,d])=>{L(O,5,[[a,b],[c,d]]);L("#1c1f28",3,[[a,b],[c,d]]);});R("#1c1f28",56,106,7,22);R("#1c1f28",65,106,7,22);}],
+  ["Bent under the ceiling",g=>{const {R,C,L}=kit(g);R("#555",0,0,128,8);L(O,18,[[60,128],[60,40],[96,20]]);L("#1c1f28",14,[[60,128],[60,40],[96,20]]);C("#c9d1dc",104,26,10);C(O,100,26,1.4,false);C(O,108,26,1.4,false);}]]},
+ {k:"hanako",name:"Hanako-san",group:"Night School",v:[
+  ["Bob hair and red skirt",g=>{const {R,C,E,P}=kit(g);P("#8e1f1b",[[44,72],[84,72],[94,108],[34,108]]);R("#f4f2ea",46,52,36,22);R("#f4f2ea",50,108,6,16,1.5);R("#f4f2ea",72,108,6,16,1.5);E("#e8e2d4",64,38,18,20);P("#111",[[42,40],[44,16],[64,10],[84,16],[86,40],[78,40],[78,26],[50,26],[50,40]]);R("#111",46,26,36,8,false);C(O,58,40,2,false);C(O,70,40,2,false);}],
+  ["A hand from the stall",g=>{const {R,E,L}=kit(g);R("#c6ced4",10,8,108,120);R("#aeb6bc",62,8,4,120,false);E("#e8e2d4",64,4,10,6);[[56,2],[60,0],[66,0],[71,2]].forEach(([x,y])=>L("#e8e2d4",4,[[x,y+4],[x,y+12]]));}],
+  ["Peeking from the door",g=>{const {R,E,C}=kit(g);R("#c6ced4",0,0,74,128);E("#e8e2d4",86,58,16,20);R("#111",70,30,32,14,false);R("#111",70,30,6,44,false);C(O,82,58,2.4,false);C(O,92,58,2.4,false);R("#c6ced4",0,0,74,128);R("#aeb6bc",70,0,4,128,false);}]]},
+ {k:"bones",name:"Mr. Bones at night",group:"Night School",v:[
+  ["Glowing eyes",g=>skeleton(g,64,66,1,"stand","glow")],
+  ["Walking closer",g=>skeleton(g,64,66,1,"walk","glow")],
+  ["Peeking around the door",g=>{const {R}=kit(g);skeleton(g,80,66,1,"stand","glow");R("#2a3040",0,0,74,128);R("#3a4050",70,0,6,128,false);}]]},
+ {k:"figure",name:"Last-frame figure",group:"Night School",v:[
+  ["Shape at the window",g=>{const {R,C,P}=kit(g);R("#0b1030",14,14,100,80);C("#f5f0d0",90,34,8,false);P("#000",[[48,94],[50,50],[56,40],[72,40],[78,50],[80,94]],false);C("#000",64,34,12,false);C("#ff3a3a",60,34,1.5,false);C("#ff3a3a",68,34,1.5,false);R("#b9bec4",62,14,4,80,false);}],
+  ["Someone holding a camera",g=>{const {R,C}=kit(g);R("#000",34,40,60,88,false);C("#000",64,28,16,false);R("#333",60,46,40,24,false);C("#555",100,58,8,false);C("#d8262a",68,52,2,false);C("#fff",58,26,1.5,false);C("#fff",70,26,1.5,false);}],
+  ["Eyes in the dark",g=>{const {C,E}=kit(g);g.fillStyle="#05060c";g.fillRect(0,0,128,128);[[40,40],[88,34],[64,86],[24,96],[104,92]].forEach(([x,y],i)=>{E("#f4f4e8",x-6,y,3,i===2?4:2,0,false);E("#f4f4e8",x+6,y,3,i===2?4:2,0,false);});}]]}
+];
+/* ---- round 2: redraws (no English on any picture) ---- */
+function janitorChar(g,x,y,s,eyes){const {R,C,E,L,P}=kit(g);g.save();g.translate(x,y);g.scale(s,s);
+  R("#4a5a7a",-18,-6,36,40);R("#3a4a6a",-18,32,15,24);R("#3a4a6a",3,32,15,24);E("#222",-11,56,8,4);E("#222",11,56,8,4);
+  R("#d8b98a",-6,-6,12,26,1.5);C("#e8c8a0",0,-24,16);
+  P("#2b6fd1",[[-17,-28],[-14,-42],[14,-42],[17,-28]]);R("#2b6fd1",-20,-30,30,5);
+  if(eyes==="glow"){C("#fff6a0",-6,-22,3,false);C("#fff6a0",6,-22,3,false);}else{C(O,-6,-22,2,false);C(O,6,-22,2,false);}
+  E("#5a4a3a",-6,-12,8,3.5,0.15);E("#5a4a3a",6,-12,8,3.5,-0.15);
+  L(O,5,[[22,-40],[22,48]]);L("#8a6a3a",3,[[22,-40],[22,48]]);L(O,5,[[18,4],[22,6]]);for(let i=12;i<34;i+=4)L("#d8d4c4",4,[[i,48],[i+(i-22)*0.3,64]]);g.restore();}
+const ART2={
+ restroom:[
+  ["Toilet with a face",g=>{const {R,E,P,face}=kit(g);R("#fff",36,14,56,36);E("#fff",64,74,32,18);P("#fff",[[40,80],[88,80],[80,118],[48,118]]);E("#cfe6f2",64,72,22,10);face(64,30,1.2,"o");}],
+  ["Feet under the stall door",g=>{const {R,C,E}=kit(g);R("#9fb4c6",18,6,92,96);R("#2b6fd1",56,20,6,22,false);C("#2b6fd1",59,16,4,false);R("#d1352b",68,24,6,18,false);C("#d1352b",71,16,4,false);E("#d1352b",48,114,12,6);E("#d1352b",80,114,12,6);C("#d8dde2",96,60,4);}],
+  ["Plunger buddy",g=>{const {R,E,L,face}=kit(g);L(O,8,[[64,8],[64,80]]);L("#b9874d",5,[[64,8],[64,80]]);E("#d1352b",64,96,34,22);R("#d1352b",30,94,68,20,false);E("#8e1f1b",64,116,34,6);face(64,94,1.1,"happy","#fff");}]],
+ cooking:[
+  ["Octopus in the pot",g=>{const {R,E,L,face}=kit(g);[[34,70,20,40],[52,64,44,26],[76,64,84,26],[94,70,108,42]].forEach(([a,b,c,d])=>{L(O,9,[[a,b],[(a+c)/2+6,(b+d)/2],[c,d]]);L("#ef7f8a",6,[[a,b],[(a+c)/2+6,(b+d)/2],[c,d]]);});E("#ef7f8a",64,60,22,18);face(64,58,1,"o");R("#6c737a",22,72,84,42);E("#7a828c",64,72,44,8);}],
+  ["Rice cooker friend",g=>{const {R,E,C,face}=kit(g);R("#f4f2ea",22,40,84,70);E("#e6e2d6",64,40,42,14);C("#d1352b",64,92,4);R("#2b6fd1",44,98,40,6,1.5);face(64,66,1.3,"happy");}],
+  ["Jumping fried egg",g=>{const {P,C,L,E,face}=kit(g);E("#444",64,112,42,8);L(O,6,[[104,112],[124,104]]);P("#fff",[[30,46],[44,28],[70,24],[94,36],[98,58],[80,74],[50,74],[32,64]]);C("#f2b42e",64,50,15);face(64,48,0.8,"happy");L(O,1.5,[[40,84],[44,92]]);L(O,1.5,[[88,84],[84,92]]);}]],
+ teachers:[
+  ["Buried in tests",g=>{const {R,C,face}=kit(g);R("#c79c66",10,100,108,12);for(let i=0;i<9;i++)R(i%2?"#fff":"#f3f3f3",20+i%3*2,90-i*9,48,9,1.2);for(let i=0;i<6;i++)R(i%2?"#fff":"#f3f3f3",64-i%2*2,90-i*9,46,9,1.2);C("#e8c39a",100,86,12);face(100,86,0.6,"o");}],
+  ["Coffee mug teacher",g=>{const {R,E,L,face}=kit(g);R("#fff",28,36,60,72);E("#5a3a22",58,36,30,6);g.strokeStyle=O;g.lineWidth=7;g.beginPath();g.arc(92,70,16,-1.3,1.3);g.stroke();g.strokeStyle="#fff";g.lineWidth=4;g.stroke();face(58,72,1.3,"happy");L("#bbb",2,[[46,24],[42,14],[46,4]]);L("#bbb",2,[[66,26],[62,16],[66,6]]);}],
+  ["Hanamaru stamp",g=>{const {R,E,C,L,face}=kit(g);R("#d1352b",44,20,40,50);E("#8e1f1b",64,20,20,6);face(64,44,1,"happy","#fff");R("#c79c66",38,70,52,10);g.strokeStyle="#d1352b";g.lineWidth=3;for(let i=0;i<5;i++){g.beginPath();g.ellipse(64+Math.cos(i*1.26)*14,104+Math.sin(i*1.26)*10,9,7,i*1.26,0,7);g.stroke();}g.beginPath();g.arc(64,104,8,0,7);g.stroke();}]],
+ gym:[
+  ["Hoop eating the ball",g=>{const {R,C,L,E,face}=kit(g);R("#fff",24,10,80,50);R("#d1352b",48,26,32,22,1.5);E("#e8792e",64,64,24,5);for(let x=44;x<88;x+=7)L("#ddd",2,[[x,66],[x+3,94]]);C("#e8792e",64,62,13);face(64,40,0.7,"o");}],
+  ["Dodgeball with a headband",g=>{const {C,R,L,face}=kit(g);C("#d1352b",64,64,36);R("#fff",28,40,72,10);L("#fff",4,[[98,44],[118,34]]);L("#fff",4,[[98,48],[116,54]]);face(64,70,1.3,"happy","#fff");[[10,58],[10,70],[14,82]].forEach(([x,y])=>L("#bbb",3,[[x,y],[x+12,y]]));}],
+  ["Knotted jump rope",g=>{const {R,L,C,face}=kit(g);L(O,7,[[20,100],[30,40],[64,70],[98,40],[108,100]]);L("#4caf50",4,[[20,100],[30,40],[64,70],[98,40],[108,100]]);C("#4caf50",64,70,12);face(64,70,0.7,"o");R("#f2c14e",12,98,14,22);R("#f2c14e",102,98,14,22);}]],
+ janitor:[
+  ["Janitor with cap and mustache",g=>janitorChar(g,58,60,1.3)],
+  ["Glowing eyes in the dark",g=>{g.fillStyle="#0a0c14";g.fillRect(0,0,128,128);janitorChar(g,58,60,1.3,"glow");g.fillStyle="rgba(5,6,12,.78)";g.fillRect(0,0,128,128);const {C}=kit(g);C("#fff6a0",50,50,3.5,false);C("#fff6a0",66,50,3.5,false);}],
+  ["Bucket with a face",g=>{const {P,E,L,face}=kit(g);L(O,5,[[84,6],[70,74]]);L("#8a6a3a",3,[[84,6],[70,74]]);P("#2b6fd1",[[30,56],[98,56],[90,118],[38,118]]);E("#7ab8ff",64,56,34,8);g.strokeStyle=O;g.lineWidth=3;g.beginPath();g.arc(64,56,32,Math.PI,0);g.stroke();face(64,86,1.2,"flat","#fff");}]],
+ hanako:[
+  ["Hanako-san (bangs hide her eyes)",g=>{const {P,E,R,C}=kit(g);P("#8e1f1b",[[42,78],[86,78],[98,112],[30,112]]);R("#f4f2ea",44,58,40,22);R("#f4f2ea",50,112,7,14,1.5);R("#f4f2ea",71,112,7,14,1.5);
+    E("#ece6d8",64,42,18,20);g.fillStyle="#111";g.beginPath();g.moveTo(40,60);g.quadraticCurveTo(36,14,64,14);g.quadraticCurveTo(92,14,88,60);g.lineTo(80,60);g.lineTo(80,40);g.lineTo(48,40);g.lineTo(48,60);g.closePath();g.fill();R("#111",46,32,36,10,false);C("#5a0a10",64,54,2,false);}],
+  ["Hair over the stall door",g=>{const {R}=kit(g);R("#c6ced4",10,30,108,98);R("#aeb6bc",10,30,108,4,false);g.fillStyle="#111";g.beginPath();g.moveTo(44,32);g.quadraticCurveTo(44,6,64,6);g.quadraticCurveTo(84,6,84,32);g.closePath();g.fill();}],
+  ["Red skirt under the door",g=>{const {R,P}=kit(g);R("#c6ced4",10,0,108,96);R("#aeb6bc",62,0,4,96,false);P("#8e1f1b",[[44,96],[84,96],[88,104],[40,104]],false);R("#f4f2ea",52,104,7,16,false);R("#f4f2ea",69,104,7,16,false);R("#d1352b",50,118,11,6,false);R("#d1352b",67,118,11,6,false);}]]
+};
+/* Wyatt's picks (2026-12-12). [key, version letter, round] */
+const PICKS={classroom:"B",science:"A",music:"B",arts:"A",computer:"A",nurse:"A",principal:"C",library:"C",playground:"A",hamster:"B",tall:"A",bones:"C",figure:"A"};
+function artFor(k){const a=ART.find(x=>x.k===k);if(PICKS[k]&&a)return a.v["ABC".indexOf(PICKS[k])][1];if(ART2[k])return ART2[k][0][1];return null;}
+
+return artFor;})();
+const NIGHT_ART={restroom:"hanako",science:"bones"};
+function artSprite(k){const c=document.createElement("canvas");c.width=c.height=128;const f=artFor(k);if(f)f(c.getContext("2d"));const d=c.getContext("2d").getImageData(0,0,128,128);return {w:128,h:128,data:new Uint32Array(d.data.buffer.slice(0))};}
+function drawArt(g,k,cx,cy,size){const f=artFor(k);if(!f)return false;g.save();g.translate(cx-size/2,cy-size/2);g.scale(size/128,size/128);f(g);g.restore();return true;}
 function sunWindow(g){
   g.fillStyle="#c9ced3";g.fillRect(4,4,56,38);const gr=g.createLinearGradient(0,6,0,40);gr.addColorStop(0,"#5aa0e6");gr.addColorStop(1,"#bfe0f7");g.fillStyle=gr;g.fillRect(6,6,52,34);
   g.fillStyle="#fff";g.beginPath();g.ellipse(18,14,7,3,0,0,7);g.ellipse(24,13,5,3,0,0,7);g.fill();
@@ -1936,7 +2118,7 @@ function texSchoolNight(){
     edge:[W(721),Object.assign(mk(64,64,722,exitSign),{emit:[11,6,53,26]})],goal:W(731),
     floor:mk(64,64,741,hallFloor),floorJ:mk(64,64,742,hallFloorJ),ceil:mk(64,64,751,schoolCeil),
     art:{door:W(761,g=>blankDoor(g,true)),entrance:mk(64,64,762,g=>entranceWall(g,true)),stairs:mk(64,64,763,g=>stairsWall(g,true))},
-    shadow:shadowSprite(),ghosts:[{t:shadowSprite(),hf:0.92},{t:ghostSprite("tall"),hf:1.75},{t:ghostSprite("bones"),hf:0.95},{t:ghostSprite("janitor"),hf:0.95}]
+    shadow:shadowSprite(),ghosts:[{t:shadowSprite(),hf:0.92},{t:artSprite("tall"),hf:1.5},{t:ghostSprite("bones"),hf:0.95},{t:artSprite("janitor"),hf:1.1}]
   };
 }
 /* Night School residents seen far down the hall (kept as soft silhouettes) */
@@ -1991,17 +2173,17 @@ function drawPlaceIcon(g,k,cx,cy,z){
 /* jokes: [day wrong-door line, night wrong-door line, the resident's answer to "Why?"] */
 const ROOM_JOKE={
   classroom:["40 desks. 0 students. 1 goldfish taking attendance.","Every chair turns to look at you.","Goldfish: \"I like... attendance.\""],
-  restroom:["Occupied. Since 2019.","Knock, knock, knock...","Hanako-san: \"I like... knocking.\""],
+  restroom:["The toilet says hello.","Knock, knock, knock...","Hanako-san: \"I like... knocking.\""],
   science:["Mr. Bones is doing yoga.","Mr. Bones was one door closer.","Mr. Bones: \"I like... bones.\""],
   music:["A band of goats is playing the recorder.","The piano is playing. Nobody is there.","The goats: \"We like... the recorder. Baa.\""],
   arts:["A painting is painting a painting.","The paintings blink. Did they blink?","The painting: \"I like... purple.\""],
   computer:["The computer is typing back.","Every screen says: BEHIND YOU.","The computer: \"I like... Wi-Fi.\""],
-  cooking:["Today's lunch: boiled shoe.","Something is stirring the pot.","The chef: \"I like... shoe soup.\""],
+  cooking:["Today's lunch: octopus. The octopus says no.","Something in the pot is waving.","The octopus: \"I like... hugs.\""],
   nurse:["The nurse is putting a bandage on a mummy.","The mummy says thank you.","The mummy: \"I like... bandages.\""],
   principal:["The principal. And 40 pictures of the principal.","All 40 pictures are watching you.","The principal: \"I like... me.\""],
-  teachers:["60 teachers. 1 cookie.","The teachers are still grading. Since 1985.","A teacher: \"I like... red pens.\""],
+  teachers:["The teacher is under the tests somewhere.","The teachers are still grading. Since 1985.","A teacher: \"I like... red pens.\""],
   library:["A book is reading a kid.","Shhh. The books are whispering.","The book: \"I like... quiet.\""],
-  gym:["Dodgeball. With watermelons.","A basketball is bouncing by itself.","The ball: \"I like... bouncing.\""],
+  gym:["The hoop is still hungry.","A basketball is bouncing by itself.","The hoop: \"I like... basketballs.\""],
   playground:["The slide is upside down today.","The swings are swinging. There's no wind.","The swing: \"I like... swinging.\""],
   room45:["Room 4.5. It's between Room 4 and Room 5.","Room 4.5 wasn't here yesterday.",""],
   mops:["DO NOT OPEN. (It's just mops.)","It's just mops... right?",""],
@@ -2015,6 +2197,7 @@ const wonderStore=()=>{const w=store.get("mz_wonders",{});return {day:Array.isAr
 function drawResident(g,k,cx,cy,night,goal){
   /* placeholder resident: a round character holding the room's picture (Wyatt's art replaces this) */
   const img=ROOM_ART[k];if(img&&img.complete&&img.naturalWidth){const h=110,w=h*img.naturalWidth/img.naturalHeight;g.drawImage(img,cx-w/2,cy-h/2,w,h);return;}
+  if(drawArt(g,night&&NIGHT_ART[k]&&!goal?NIGHT_ART[k]:k,cx,cy+6,112))return;
   const body=night?"#cfd6e4":"#ffe2b8";
   g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(cx,cy+46,34,7,0,0,7);g.fill();
   g.fillStyle=body;g.beginPath();g.ellipse(cx,cy+12,30,34,0,0,7);g.fill();
@@ -2035,7 +2218,7 @@ function drawRoom(g,pi,night,mode,age,wonder){
   g.fillStyle="#f6f6f2";g.fillRect(96,6,128,JP?30:22);g.fillStyle="#1e3f8a";g.fillRect(96,JP?34:26,128,2);
   fitText(g,P.en,160,15,120,12,UIFONT,"#222");if(JP)fitText(g,P.ja,160,28,120,10,UIFONT,"#555");
   const by=Math.sin(age/260)*3;
-  if(mode==="goal"&&night){g.save();g.translate(196,96+by);g.scale(1.6,1.6);g.translate(-32,-32);hamster(g);g.restore();drawResident(g,k,110,98,true,true);}
+  if(mode==="goal"&&night){drawResident(g,k,104,96,true,true);drawArt(g,"hamster",210,104+by,86)||(g.save(),g.translate(196,96+by),g.scale(1.6,1.6),g.translate(-32,-32),hamster(g),g.restore());}
   else drawResident(g,k,170,92+by,night,mode==="goal");
   if(night){const vg=g.createRadialGradient(160,100,40,160,100,200);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.75)");g.fillStyle=vg;g.fillRect(0,0,RW,RH);}
   if(mode==="wrong"){
@@ -2160,9 +2343,7 @@ let RULES_SEEN=false;
 function drawSchoolResult(g){
   const M=G.M;drawRoom(g,M.target,M.night,"goal",0,-1);
   if(M.night){
-    g.save();g.globalAlpha=0.55;const T=G.TX.ghosts[1].t,c=document.createElement("canvas");c.width=T.w;c.height=T.h;
-    const id=c.getContext("2d").createImageData(T.w,T.h);new Uint32Array(id.data.buffer).set(T.data);c.getContext("2d").putImageData(id,0,0);
-    g.imageSmoothingEnabled=false;g.drawImage(c,266,-40,32,180);g.restore();
+    g.save();g.globalAlpha=0.9;g.fillStyle="#000";g.fillRect(22,38,84,84);g.globalAlpha=1;drawArt(g,"figure",64,80,80);g.restore();
     drawCam(g,performance.now());
     g.fillStyle="rgba(0,0,0,.7)";g.fillRect(0,176,RW,24);fitText(g,"...wait. Who is holding the camera?",160,188,300,11,UIFONT,"#ffb3b3");
   }
