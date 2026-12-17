@@ -63,6 +63,7 @@ body[data-th="schoolday"]{--accent:#ffb84d}
 .fin-card .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .fin-card .chip{font-size:12px}.fin-card p{margin:2px 0}
 #rulesList{text-align:left;line-height:1.7;font-family:"DotGothic16",monospace}
+#rulesList .rja{display:block;font-size:.8em;color:var(--muted);line-height:1.4;margin-bottom:4px}
 .wonders .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;text-align:left;width:100%}
 .wonders ol{padding-left:22px;margin:6px 0}.wonders li{margin-bottom:6px;color:#8a8496}.wonders li.got{color:inherit}
 .wonders li b{display:block}.wonders li span{font-size:12px}
@@ -2279,7 +2280,7 @@ function drawCam(g,now){
   g.restore();
 }
 function nightRules(){
-  return ["Rule 1: Walk. Do not run.","Rule 2: If the piano stops, don't turn around.","Rule 3: The principal does not work at night.","Rule 4: If you hear footsteps, keep moving.","Rule 5: Find the hamster. Then go home."];
+  return [["Rule 1: Walk. Do not run.","ルール1：歩くこと。走ってはいけない。"],["Rule 2: If the piano stops, don't turn around.","ルール2：ピアノが止まったら、ふり返ってはいけない。"],["Rule 3: The principal does not work at night.","ルール3：校長先生は、夜は仕事をしていない。"],["Rule 4: If you hear footsteps, keep moving.","ルール4：足音が聞こえたら、止まらずに進むこと。"],["Rule 5: Find the hamster. Then go home.","ルール5：ハムスターを見つけたら、家に帰ること。"]];
 }
 /* where to send the Adventurer after a wrong door: the last corner they passed, facing away from the door */
 function backToCorner(){
@@ -2349,7 +2350,7 @@ $("#finDone").onclick=()=>{$("#finale").hidden=true;
 $("#rulesOk").onclick=()=>{$("#rules").hidden=true;VC.focus({preventScroll:true});};
 function showRules(){
   if(RULES_SEEN)return;RULES_SEEN=true;
-  $("#rulesList").innerHTML=nightRules().map(r=>`<li>${esc(r)}</li>`).join("");$("#rules").hidden=false;setTimeout(()=>$("#rulesOk").focus(),50);
+  $("#rulesList").innerHTML=nightRules().map(r=>`<li>${esc(r[0])}<span class="rja">${esc(r[1])}</span></li>`).join("");$("#rules").hidden=false;setTimeout(()=>$("#rulesOk").focus(),50);
 }
 let RULES_SEEN=false;
 /* the result picture: Night School ends on a strange last frame */
